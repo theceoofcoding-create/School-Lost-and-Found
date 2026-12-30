@@ -56,7 +56,7 @@ export function SiteFooter({ onRequestSchool }: SiteFooterProps) {
           </nav>
 
           <p className="text-sm text-[var(--ink-secondary)]">
-            Free community utility · Built with Tech Innovators of America
+            Local storage only · No tracking cookies · Built with Tech Innovators of America
           </p>
         </div>
       </footer>

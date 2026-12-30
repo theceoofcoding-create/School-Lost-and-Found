@@ -2,7 +2,6 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { SiteFooter } from '@/components/shared/SiteFooter';
 import { SiteHeader } from '@/components/shared/SiteHeader';
-import { StorageNotice } from '@/components/shared/StorageNotice';
 
 export const metadata: Metadata = {
   title: 'Terms of Use — School Lost & Found',
@@ -89,7 +88,7 @@ export default function TermsPage() {
           <div className="border-t border-[var(--border-hairline)] pt-6">
             <Link
               href="/"
-              className="inline-flex min-h-[44px] items-center text-sm font-semibold text-[var(--accent)] underline underline-offset-4 hover:text-[var(--accent-hover)]"
+              className="inline-flex min-h-[44px] items-center text-sm font-semibold text-[var(--accent-text)] underline underline-offset-4 hover:opacity-80"
             >
               Back to directory
             </Link>
@@ -97,7 +96,6 @@ export default function TermsPage() {
         </article>
       </main>
       <SiteFooter />
-      <StorageNotice />
     </div>
   );
 }

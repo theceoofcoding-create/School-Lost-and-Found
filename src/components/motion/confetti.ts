@@ -3,7 +3,16 @@
  * Respects `prefers-reduced-motion: reduce` and cleans up its overlay canvas automatically.
  */
 
-const PALETTE = [
+const DARK_PALETTE = [
+  '#2FA374', // Vibrant sage emerald
+  '#4CC992', // Soft mint accent
+  '#6EE7B7', // Light eucalyptus
+  '#F59E0B', // Warm amber
+  '#FCD34D', // Soft gold
+  '#F2F4F7', // Crisp light ink
+];
+
+const LIGHT_PALETTE = [
   '#1B6B4A', // Campus Forest accent
   '#2E8B63', // Fresh sage green
   '#6EB694', // Soft mint sage
@@ -61,6 +70,8 @@ export function fireCampusConfetti(originEl?: HTMLElement | null): void {
 
   document.body.appendChild(canvas);
 
+  const isLight = document.documentElement.dataset.theme === 'light';
+  const palette = isLight ? LIGHT_PALETTE : DARK_PALETTE;
   const count = 48;
   const particles: Particle[] = Array.from({ length: count }, (_, i) => {
     const spreadAngle = -Math.PI / 2 + (Math.random() - 0.5) * 1.45;
@@ -76,7 +87,7 @@ export function fireCampusConfetti(originEl?: HTMLElement | null): void {
       height: 3.5 + Math.random() * 3,
       rotation: Math.random() * Math.PI * 2,
       rotationSpeed: (Math.random() - 0.5) * 0.28,
-      color: PALETTE[i % PALETTE.length],
+      color: palette[i % palette.length],
       shape: isCircle ? 'circle' : 'rect',
       alpha: 1,
     };

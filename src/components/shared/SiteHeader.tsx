@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import type { PublicAdminUser } from '@/types/domain';
+import { ThemeToggle } from './ThemeToggle';
 
 interface SiteHeaderProps {
   /** Optional selected school name shown on wider screens as quiet context. */
@@ -76,7 +77,7 @@ export function SiteHeader({ schoolName, onChangeSchool }: SiteHeaderProps) {
   }, []);
 
   return (
-    <header className="sticky top-0 z-30 border-b border-[var(--border-hairline)] bg-[#F8F7F4]/92 backdrop-blur-sm no-print">
+    <header className="sticky top-0 z-30 border-b border-[var(--border-hairline)] bg-[var(--bg-header)] backdrop-blur-md no-print">
       <div className="mx-auto flex h-16 max-w-[1160px] items-center justify-between gap-3 px-4 sm:px-6">
         <div className="flex min-w-0 items-center gap-3">
           <Link
@@ -84,7 +85,10 @@ export function SiteHeader({ schoolName, onChangeSchool }: SiteHeaderProps) {
             className="inline-flex min-h-[44px] items-center gap-2.5 rounded-lg pr-1 text-[var(--ink-primary)] transition-opacity hover:opacity-85"
           >
             <BrandMark />
-            <span className="truncate text-base font-semibold tracking-tight">
+            <span className="truncate text-base font-semibold tracking-tight sm:hidden">
+              Lost &amp; Found
+            </span>
+            <span className="hidden truncate text-base font-semibold tracking-tight sm:inline">
               School Lost &amp; Found
             </span>
           </Link>
@@ -107,11 +111,12 @@ export function SiteHeader({ schoolName, onChangeSchool }: SiteHeaderProps) {
           )}
         </div>
 
-        <nav aria-label="Primary" className="flex shrink-0 items-center">
+        <nav aria-label="Primary" className="flex shrink-0 items-center gap-2">
+          <ThemeToggle />
           {admin ? (
             <Link
               href="/admin"
-              className="inline-flex min-h-[44px] items-center rounded-lg px-3 text-sm font-semibold text-[var(--accent)] transition-colors hover:bg-[var(--accent-soft)]"
+              className="inline-flex min-h-[44px] items-center rounded-lg px-3 text-sm font-semibold text-[var(--accent-text)] transition-colors hover:bg-[var(--accent-soft)]"
             >
               Admin Dashboard
             </Link>

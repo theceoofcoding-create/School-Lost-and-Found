@@ -344,7 +344,7 @@ export default function AdminPostItemPage() {
           role="status"
           className="card-elevated rounded-xl p-6 sm:p-8 text-center space-y-5"
         >
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[var(--accent-soft)] text-[var(--accent)]">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[var(--accent-soft)] text-[var(--accent-text)]">
             <CheckmarkDraw className="h-7 w-7" />
           </div>
           <div>
@@ -550,7 +550,7 @@ export default function AdminPostItemPage() {
                 type="button"
                 disabled={analyzing || compressing || streamingAi}
                 onClick={() => void handleAnalyze()}
-                className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-[var(--accent-soft)] border border-[var(--accent)]/25 px-5 text-sm font-semibold text-[var(--accent)] hover:bg-[var(--accent)] hover:text-white active:scale-[0.98] transition-all cursor-pointer disabled:opacity-60"
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-[var(--accent-soft)] border border-[var(--accent-text)]/30 px-5 text-sm font-semibold text-[var(--accent-text)] hover:bg-[var(--accent)] hover:text-white active:scale-[0.98] transition-all cursor-pointer disabled:opacity-60"
               >
                 <Sparkles className="h-4 w-4" aria-hidden="true" />
                 <span>
@@ -742,7 +742,7 @@ export default function AdminPostItemPage() {
                         type="button"
                         onClick={() => removeTag(tag)}
                         aria-label={`Remove tag ${tag}`}
-                        className="flex h-5 w-5 items-center justify-center rounded-full text-[var(--ink-secondary)] hover:bg-black/10 hover:text-[var(--ink-primary)] cursor-pointer"
+                        className="flex h-5 w-5 items-center justify-center rounded-full text-[var(--ink-secondary)] hover:bg-[var(--ink-primary)]/10 hover:text-[var(--ink-primary)] cursor-pointer"
                       >
                         <X className="h-3 w-3" aria-hidden="true" />
                       </button>

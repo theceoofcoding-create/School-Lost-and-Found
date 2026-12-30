@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { useAdmin } from './AdminContext';
 import { BrandMark } from '@/components/shared/SiteHeader';
+import { ThemeToggle } from '@/components/shared/ThemeToggle';
 
 interface NavItem {
   href: string;
@@ -81,7 +82,7 @@ export function AdminNav() {
                 aria-current={active ? 'page' : undefined}
                 className={`flex min-h-[44px] items-center justify-between rounded-lg px-3 py-2.5 text-sm transition-colors ${
                   active
-                    ? 'bg-[var(--accent-soft)] text-[var(--accent)] font-semibold'
+                    ? 'bg-[var(--accent-soft)] text-[var(--accent-text)] font-semibold'
                     : 'text-[var(--ink-secondary)] font-normal hover:bg-[var(--bg-muted)] hover:text-[var(--ink-primary)]'
                 }`}
               >
@@ -111,6 +112,7 @@ export function AdminNav() {
         </nav>
 
         <div className="px-3 py-4 border-t hairline-border space-y-1">
+          <ThemeToggle showLabel />
           <Link
             href={studentFeedHref}
             className="flex min-h-[44px] items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-[var(--ink-secondary)] hover:bg-[var(--bg-muted)] hover:text-[var(--ink-primary)] transition-colors"
@@ -138,6 +140,7 @@ export function AdminNav() {
           </span>
         </div>
         <div className="flex items-center gap-1 shrink-0">
+          <ThemeToggle className="border-0 bg-transparent" />
           <Link
             href={studentFeedHref}
             aria-label="View student feed"
@@ -173,12 +176,12 @@ export function AdminNav() {
                 href={item.href}
                 aria-current={active ? 'page' : undefined}
                 className={`relative flex flex-col items-center justify-center gap-0.5 h-14 min-w-0 transition-colors ${
-                  active ? 'text-[var(--accent)]' : 'text-[var(--ink-secondary)]'
+                  active ? 'text-[var(--accent-text)]' : 'text-[var(--ink-secondary)]'
                 }`}
               >
                 {active && (
                   <span
-                    className="absolute top-0 h-0.5 w-8 rounded-full bg-[var(--accent)]"
+                    className="absolute top-0 h-0.5 w-8 rounded-full bg-[var(--accent-text)]"
                     aria-hidden="true"
                   />
                 )}

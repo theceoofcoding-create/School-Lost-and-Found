@@ -312,12 +312,12 @@ export function ItemDetailClient({ itemId }: ItemDetailClientProps) {
             className={
               isBlurred
                 ? 'h-full w-full scale-110 object-cover blur-xl'
-                : 'h-full w-full object-cover'
+                : 'item-photo-img h-full w-full object-cover'
             }
           />
           {isBlurred && (
-            <div className="absolute inset-0 flex items-center justify-center bg-[#161A1D]/28 p-6">
-              <div className="max-w-xs rounded-xl bg-[#161A1D]/82 px-5 py-4 text-center text-white">
+            <div className="absolute inset-0 flex items-center justify-center bg-[#0F1114]/35 p-6">
+              <div className="max-w-xs rounded-xl bg-[#0F1114]/84 px-5 py-4 text-center text-white backdrop-blur-sm">
                 <Lock
                   className="mx-auto h-5 w-5 text-white"
                   aria-hidden="true"
@@ -411,7 +411,7 @@ export function ItemDetailClient({ itemId }: ItemDetailClientProps) {
 
           {/* High-value privacy callout */}
           {item.highValue && item.status === 'active' && (
-            <div className="flex items-start gap-3 rounded-xl bg-[var(--warn-soft)] p-4 text-sm leading-relaxed text-[#92400E]">
+            <div className="flex items-start gap-3 rounded-xl bg-[var(--warn-soft)] p-4 text-sm leading-relaxed text-[var(--warn)]">
               <Lock className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
               <p>
                 Unique markings are hidden from public view so only the real
@@ -425,7 +425,7 @@ export function ItemDetailClient({ itemId }: ItemDetailClientProps) {
             <section className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-muted)] p-5">
               <div className="flex items-start gap-3">
                 <CheckCircle2
-                  className="mt-0.5 h-5 w-5 shrink-0 text-[var(--accent)]"
+                  className="mt-0.5 h-5 w-5 shrink-0 text-[var(--accent-text)]"
                   aria-hidden="true"
                 />
                 <div className="space-y-1">
@@ -466,7 +466,7 @@ export function ItemDetailClient({ itemId }: ItemDetailClientProps) {
                 className="rounded-xl border border-[var(--accent)]/25 bg-[var(--accent-soft)] p-6"
               >
                 <div className="flex items-start gap-3">
-                  <CheckmarkDraw className="mt-0.5 h-7 w-7 shrink-0 text-[var(--accent)]" />
+                  <CheckmarkDraw className="mt-0.5 h-7 w-7 shrink-0 text-[var(--accent-text)]" />
                   <div className="min-w-0 flex-1 space-y-4">
                     <div>
                       <h2 className="text-lg font-semibold text-[var(--ink-primary)]">

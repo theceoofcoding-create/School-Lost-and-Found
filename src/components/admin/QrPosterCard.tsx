@@ -73,25 +73,25 @@ export function QrPosterCard({ school }: QrPosterCardProps) {
         </button>
       </div>
 
-      {/* Print-ready hallway poster */}
-      <div className="print-poster card-elevated rounded-xl bg-white p-8 sm:p-10 text-center max-w-lg mx-auto">
-        <div className="inline-flex items-center gap-2 text-[var(--accent)] font-semibold text-sm mb-5">
+      {/* Print-ready hallway poster (always paper-white even inside dark mode) */}
+      <div className="print-poster rounded-xl border border-[var(--border-strong)] bg-white p-8 sm:p-10 text-center max-w-lg mx-auto shadow-lg">
+        <div className="inline-flex items-center gap-2 text-[#1B6B4A] font-semibold text-sm mb-5">
           <BrandMark />
           <span>{school.district}</span>
         </div>
 
-        <h3 className="text-2xl sm:text-3xl font-semibold tracking-tight text-[var(--ink-primary)] leading-tight">
+        <h3 className="text-2xl sm:text-3xl font-semibold tracking-tight text-[#161A1D] leading-tight">
           {`Lost something at ${school.name.trim()}?`}
         </h3>
 
-        <p className="mt-3 text-base text-[var(--ink-secondary)] max-w-sm mx-auto">
+        <p className="mt-3 text-base text-[#525A62] max-w-sm mx-auto">
           Scan to check the Lost &amp; Found — no account needed.
         </p>
 
         <div className="mt-7 flex justify-center">
-          <div className="rounded-xl border-2 border-[var(--ink-primary)] bg-white p-3.5 w-[220px] h-[220px] flex items-center justify-center">
+          <div className="rounded-xl border-2 border-[#161A1D] bg-white p-3.5 w-[220px] h-[220px] flex items-center justify-center">
             {qrError ? (
-              <p className="text-xs text-[var(--danger)] px-2">
+              <p className="text-xs text-[#B91C1C] px-2">
                 Could not generate QR code.
               </p>
             ) : qrSvg ? (
@@ -101,15 +101,15 @@ export function QrPosterCard({ school }: QrPosterCardProps) {
                 dangerouslySetInnerHTML={{ __html: qrSvg }}
               />
             ) : (
-              <div className="w-full h-full rounded-lg skeleton-shimmer" aria-hidden="true" />
+              <div className="w-full h-full rounded-lg bg-[#F1EFEA]" aria-hidden="true" />
             )}
           </div>
         </div>
 
-        <div className="mt-7 border-t hairline-border pt-5 space-y-1.5 text-sm text-[var(--ink-primary)]">
+        <div className="mt-7 border-t border-[#161A1D]/12 pt-5 space-y-1.5 text-sm text-[#161A1D]">
           <p className="font-semibold">{school.officeLocation}</p>
-          <p className="text-[var(--ink-secondary)] tabular-nums">{school.officeHours}</p>
-          <p className="text-[12px] text-[var(--ink-secondary)] pt-2 break-all">
+          <p className="text-[#525A62] tabular-nums">{school.officeHours}</p>
+          <p className="text-[12px] text-[#525A62] pt-2 break-all">
             {targetUrl}
           </p>
         </div>

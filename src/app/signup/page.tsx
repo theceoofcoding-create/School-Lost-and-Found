@@ -249,14 +249,14 @@ export default function SignupPage() {
               By creating an account, you agree to the{' '}
               <Link
                 href="/terms"
-                className="underline underline-offset-2 text-[var(--ink-primary)] hover:text-[var(--accent)]"
+                className="underline underline-offset-2 text-[var(--ink-primary)] hover:text-[var(--accent-text)]"
               >
                 Terms of Use
               </Link>{' '}
               and{' '}
               <Link
                 href="/privacy"
-                className="underline underline-offset-2 text-[var(--ink-primary)] hover:text-[var(--accent)]"
+                className="underline underline-offset-2 text-[var(--ink-primary)] hover:text-[var(--accent-text)]"
               >
                 Privacy Policy
               </Link>
@@ -268,7 +268,7 @@ export default function SignupPage() {
             Already have access?{' '}
             <Link
               href="/login"
-              className="font-semibold text-[var(--accent)] hover:text-[var(--accent-hover)]"
+              className="font-semibold text-[var(--accent-text)] hover:opacity-80"
             >
               Sign in
             </Link>

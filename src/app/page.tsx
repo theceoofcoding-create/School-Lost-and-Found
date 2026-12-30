@@ -1,6 +1,5 @@
 import { SiteFooter } from '@/components/shared/SiteFooter';
 import { SiteHeader } from '@/components/shared/SiteHeader';
-import { StorageNotice } from '@/components/shared/StorageNotice';
 import { DirectoryClient } from '@/components/student/DirectoryClient';
 
 export default function HomePage() {
@@ -11,7 +10,6 @@ export default function HomePage() {
         <DirectoryClient />
       </div>
       <SiteFooter />
-      <StorageNotice />
     </div>
   );
 }

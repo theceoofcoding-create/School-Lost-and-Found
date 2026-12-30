@@ -159,7 +159,7 @@ export default function AdminClaimsPage() {
           className={`flex items-center justify-between gap-3 rounded-lg border px-4 py-3 text-sm ${
             notice.tone === 'danger'
               ? 'border-[var(--danger)]/25 bg-[var(--danger-soft)] text-[var(--danger)]'
-              : 'border-[var(--accent)]/25 bg-[var(--accent-soft)] text-[var(--accent)]'
+              : 'border-[var(--accent-text)]/25 bg-[var(--accent-soft)] text-[var(--accent-text)]'
           }`}
         >
           <span>{notice.text}</span>
@@ -200,7 +200,7 @@ export default function AdminClaimsPage() {
                   bumpedTab === tab.key ? 'count-bump' : ''
                 } ${
                   active
-                    ? 'bg-[var(--accent-soft)] text-[var(--accent)]'
+                    ? 'bg-[var(--accent-soft)] text-[var(--accent-text)]'
                     : 'bg-[var(--bg-muted)] text-[var(--ink-secondary)]'
                 }`}
               >

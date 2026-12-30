@@ -2,7 +2,6 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { SiteFooter } from '@/components/shared/SiteFooter';
 import { SiteHeader } from '@/components/shared/SiteHeader';
-import { StorageNotice } from '@/components/shared/StorageNotice';
 
 export const metadata: Metadata = {
   title: 'Privacy Policy — School Lost & Found',
@@ -111,7 +110,7 @@ export default function PrivacyPage() {
               community project built with Tech Innovators of America, visit the{' '}
               <Link
                 href="/?request-school=1"
-                className="text-[var(--accent)] underline underline-offset-4 hover:text-[var(--accent-hover)]"
+                className="text-[var(--accent-text)] underline underline-offset-4 hover:opacity-80"
               >
                 request your school
               </Link>{' '}
@@ -122,7 +121,7 @@ export default function PrivacyPage() {
           <div className="border-t border-[var(--border-hairline)] pt-6">
             <Link
               href="/"
-              className="inline-flex min-h-[44px] items-center text-sm font-semibold text-[var(--accent)] underline underline-offset-4 hover:text-[var(--accent-hover)]"
+              className="inline-flex min-h-[44px] items-center text-sm font-semibold text-[var(--accent-text)] underline underline-offset-4 hover:opacity-80"
             >
               Back to directory
             </Link>
@@ -130,7 +129,6 @@ export default function PrivacyPage() {
         </article>
       </main>
       <SiteFooter />
-      <StorageNotice />
     </div>
   );
 }

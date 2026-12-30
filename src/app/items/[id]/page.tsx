@@ -1,6 +1,5 @@
 import { SiteFooter } from '@/components/shared/SiteFooter';
 import { SiteHeader } from '@/components/shared/SiteHeader';
-import { StorageNotice } from '@/components/shared/StorageNotice';
 import { ItemDetailClient } from '@/components/student/ItemDetailClient';
 
 interface ItemPageProps {
@@ -17,7 +16,6 @@ export default async function ItemDetailPage({ params }: ItemPageProps) {
         <ItemDetailClient itemId={id} />
       </div>
       <SiteFooter />
-      <StorageNotice />
     </div>
   );
 }

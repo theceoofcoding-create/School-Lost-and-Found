@@ -280,7 +280,7 @@ export default function AdminItemsPage() {
           className={`flex items-center justify-between gap-3 rounded-lg border px-4 py-3 text-sm ${
             notice.tone === 'danger'
               ? 'border-[var(--danger)]/25 bg-[var(--danger-soft)] text-[var(--danger)]'
-              : 'border-[var(--accent)]/25 bg-[var(--accent-soft)] text-[var(--accent)]'
+              : 'border-[var(--accent-text)]/25 bg-[var(--accent-soft)] text-[var(--accent-text)]'
           }`}
         >
           <span>{notice.text}</span>
@@ -321,7 +321,7 @@ export default function AdminItemsPage() {
                   bumpedTab === tab.key ? 'count-bump' : ''
                 } ${
                   active
-                    ? 'bg-[var(--accent-soft)] text-[var(--accent)]'
+                    ? 'bg-[var(--accent-soft)] text-[var(--accent-text)]'
                     : 'bg-[var(--bg-muted)] text-[var(--ink-secondary)]'
                 }`}
               >
@@ -424,7 +424,7 @@ export default function AdminItemsPage() {
                       {Boolean(item.claimCount && item.claimCount > 0) && (
                         <Link
                           href="/admin/claims"
-                          className="tabular-nums rounded-md bg-[var(--accent-soft)] px-2 py-0.5 font-semibold text-[var(--accent)] hover:opacity-85 transition-opacity"
+                          className="tabular-nums rounded-md bg-[var(--accent-soft)] px-2 py-0.5 font-semibold text-[var(--accent-text)] hover:opacity-85 transition-opacity"
                         >
                           {item.claimCount} {item.claimCount === 1 ? 'claim' : 'claims'}
                         </Link>
@@ -446,7 +446,7 @@ export default function AdminItemsPage() {
                       type="button"
                       disabled={busy}
                       onClick={(e) => void handleStatusChange(item, 'returned', e.currentTarget)}
-                      className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg bg-[var(--accent-soft)] px-3.5 text-[13px] font-semibold text-[var(--accent)] hover:bg-[var(--accent)] hover:text-white active:scale-[0.98] transition-all cursor-pointer disabled:opacity-60"
+                      className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg bg-[var(--accent-soft)] px-3.5 text-[13px] font-semibold text-[var(--accent-text)] hover:bg-[var(--accent)] hover:text-white active:scale-[0.98] transition-all cursor-pointer disabled:opacity-60"
                     >
                       <Check className="h-4 w-4" aria-hidden="true" />
                       <span>Mark returned</span>

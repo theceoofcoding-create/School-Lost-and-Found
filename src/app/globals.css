@@ -1,29 +1,70 @@
 @import "tailwindcss";
 
-:root {
+:root,
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg-ground: #0F1114;
+  --bg-header: rgba(15, 17, 20, 0.86);
+  --bg-surface: #16191E;
+  --bg-elevated: #1E222A;
+  --bg-muted: #1D2128;
+  --ink-primary: #F2F4F7;
+  --ink-secondary: #98A2B3;
+  --border-hairline: rgba(255, 255, 255, 0.085);
+  --border-strong: rgba(255, 255, 255, 0.16);
+  --accent: #22845C;
+  --accent-hover: #1B6E4C;
+  --accent-text: #4CC992;
+  --accent-soft: rgba(52, 181, 126, 0.14);
+  --warn: #FBBF24;
+  --warn-soft: rgba(251, 191, 36, 0.14);
+  --danger: #F87171;
+  --danger-soft: rgba(248, 113, 113, 0.14);
+  --invalid-bg: rgba(248, 113, 113, 0.08);
+  --skeleton-base: #1D2128;
+  --skeleton-shine: #272D37;
+  --spot-color: rgba(76, 201, 146, 0.11);
+  --card-shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 8px 24px -12px rgba(0, 0, 0, 0.55);
+  --card-shadow-hover: 0 2px 8px rgba(0, 0, 0, 0.45), 0 16px 32px -14px rgba(0, 0, 0, 0.72);
+}
+
+[data-theme="light"] {
+  color-scheme: light;
   --bg-ground: #F8F7F4;
+  --bg-header: rgba(248, 247, 244, 0.92);
   --bg-surface: #FFFFFF;
+  --bg-elevated: #FFFFFF;
   --bg-muted: #F1EFEA;
   --ink-primary: #161A1D;
   --ink-secondary: #525A62;
   --border-hairline: rgba(22, 26, 29, 0.10);
+  --border-strong: rgba(22, 26, 29, 0.18);
   --accent: #1B6B4A;
   --accent-hover: #145238;
+  --accent-text: #1B6B4A;
   --accent-soft: #E8F3EE;
-  --warn: #B45309;
+  --warn: #92400E;
   --warn-soft: #FEF3C7;
   --danger: #B91C1C;
   --danger-soft: #FEE2E2;
+  --invalid-bg: #FFFBFB;
+  --skeleton-base: #F1EFEA;
+  --skeleton-shine: #E6E3DC;
+  --spot-color: rgba(27, 107, 74, 0.085);
+  --card-shadow: 0 1px 2px rgba(22, 26, 29, 0.04), 0 6px 18px -10px rgba(22, 26, 29, 0.10);
+  --card-shadow-hover: 0 2px 6px rgba(22, 26, 29, 0.06), 0 12px 24px -12px rgba(22, 26, 29, 0.14);
 }
 
 @theme inline {
   --color-ground: var(--bg-ground);
   --color-surface: var(--bg-surface);
+  --color-elevated: var(--bg-elevated);
   --color-muted: var(--bg-muted);
   --color-ink: var(--ink-primary);
   --color-ink-secondary: var(--ink-secondary);
   --color-accent: var(--accent);
   --color-accent-hover: var(--accent-hover);
+  --color-accent-text: var(--accent-text);
   --color-accent-soft: var(--accent-soft);
   --color-warn: var(--warn);
   --color-warn-soft: var(--warn-soft);
@@ -47,15 +88,20 @@ body {
 }
 
 :focus-visible {
-  outline: 2px solid #1B6B4A;
+  outline: 2px solid var(--accent-text);
   outline-offset: 2px;
 }
 
-/* Subtle overhead directional shadow for cards and elevated surfaces */
+/* Soften bright neutral SVG illustrations on dark stepped surfaces */
+:root:not([data-theme="light"]) .item-photo-img {
+  filter: brightness(0.9) contrast(1.04);
+}
+
+/* Subtle overhead directional shadow (light) / stepped elevation hairline (dark) */
 .card-elevated {
   background-color: var(--bg-surface);
   border: 1px solid var(--border-hairline);
-  box-shadow: 0 1px 2px rgba(22, 26, 29, 0.04), 0 6px 18px -10px rgba(22, 26, 29, 0.10);
+  box-shadow: var(--card-shadow);
 }
 
 .card-elevated-hover {
@@ -64,8 +110,8 @@ body {
 
 .card-elevated-hover:hover {
   transform: translateY(-1px);
-  border-color: rgba(22, 26, 29, 0.18);
-  box-shadow: 0 2px 6px rgba(22, 26, 29, 0.06), 0 12px 24px -12px rgba(22, 26, 29, 0.14);
+  border-color: var(--border-strong);
+  box-shadow: var(--card-shadow-hover);
 }
 
 .hairline-border {
@@ -80,7 +126,7 @@ body {
 .field-input:user-invalid,
 .field-input[data-invalid="true"] {
   border-color: var(--danger);
-  background-color: #FFFBFB;
+  background-color: var(--invalid-bg);
 }
 
 .field-error-text {
@@ -103,9 +149,9 @@ body {
 .skeleton-shimmer {
   background: linear-gradient(
     90deg,
-    #F1EFEA 25%,
-    #E6E3DC 50%,
-    #F1EFEA 75%
+    var(--skeleton-base) 25%,
+    var(--skeleton-shine) 50%,
+    var(--skeleton-base) 75%
   );
   background-size: 200% 100%;
   animation: shimmer-sweep 1.5s ease-in-out infinite;
@@ -168,7 +214,6 @@ body {
   --spot-x: 50%;
   --spot-y: 50%;
   --spot-opacity: 0;
-  --spot-color: rgba(27, 107, 74, 0.085);
 }
 
 .spotlight-sheen {
@@ -178,6 +223,30 @@ body {
     var(--spot-color),
     transparent 65%
   );
+}
+
+@keyframes bookmark-pop {
+  0% {
+    transform: scale(1);
+  }
+  45% {
+    transform: scale(1.26);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.bookmark-pop {
+  animation: bookmark-pop 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Instant crisp theme swaps without mismatched mid-transition grays */
+html.theme-switching,
+html.theme-switching *,
+html.theme-switching *::before,
+html.theme-switching *::after {
+  transition-duration: 0ms !important;
 }
 
 @keyframes check-draw {
@@ -247,7 +316,7 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .skeleton-shimmer {
     animation: none;
-    background: #F1EFEA;
+    background: var(--skeleton-base);
   }
 
   .blur-text-word,
@@ -273,7 +342,8 @@ body {
     opacity: 0;
   }
 
-  .count-bump {
+  .count-bump,
+  .bookmark-pop {
     animation: none !important;
   }
 

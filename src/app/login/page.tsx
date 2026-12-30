@@ -195,7 +195,7 @@ export default function LoginPage() {
                   </label>
                   <Link
                     href="/forgot-password"
-                    className="text-[13px] text-[var(--accent)] hover:text-[var(--accent-hover)] font-normal"
+                    className="text-[13px] text-[var(--accent-text)] hover:opacity-80 font-normal"
                   >
                     Forgot password?
                   </Link>
@@ -257,7 +257,7 @@ export default function LoginPage() {
               New school?{' '}
               <Link
                 href="/signup"
-                className="font-semibold text-[var(--accent)] hover:text-[var(--accent-hover)]"
+                className="font-semibold text-[var(--accent-text)] hover:opacity-80"
               >
                 Request school access
               </Link>
@@ -287,7 +287,7 @@ export default function LoginPage() {
                 disabled={demoLoading || submitting}
                 suppressHydrationWarning
                 onClick={() => void handleDemoLogin('fallon-middle')}
-                className="flex w-full min-h-[44px] items-center justify-center gap-2 rounded-lg border border-[var(--accent)]/25 bg-[var(--bg-surface)] px-4 text-sm font-semibold text-[var(--accent)] hover:bg-[var(--accent-soft)] active:scale-[0.99] transition-all cursor-pointer disabled:opacity-60"
+                className="flex w-full min-h-[44px] items-center justify-center gap-2 rounded-lg border border-[var(--accent-text)]/35 bg-[var(--bg-surface)] px-4 text-sm font-semibold text-[var(--accent-text)] hover:bg-[var(--accent-soft)] active:scale-[0.99] transition-all cursor-pointer disabled:opacity-60"
               >
                 <span>
                   {demoLoading

@@ -2,12 +2,15 @@
 
 import {
   AlertCircle,
+  ArrowUpDown,
+  Bookmark,
   Check,
   Clock,
   LayoutGrid,
   MapPin,
   Rows3,
   Search,
+  Sparkles,
   X,
 } from 'lucide-react';
 import { useSearchParams } from 'next/navigation';
@@ -15,11 +18,11 @@ import {
   Suspense,
   useEffect,
   useId,
+  useMemo,
   useRef,
   useState,
   useSyncExternalStore,
 } from 'react';
-import { AnimatedList } from '@/components/motion/AnimatedList';
 import { BlurText } from '@/components/motion/BlurText';
 import { FadeContent } from '@/components/motion/FadeContent';
 import { RequestSchoolModal } from '@/components/shared/RequestSchoolModal';
@@ -30,9 +33,19 @@ import {
   type School,
 } from '@/types/domain';
 import { ItemCard } from './ItemCard';
+import { QuickLookModal } from './QuickLookModal';
+import { useSavedItemIds } from './savedStore';
 
 const SCHOOL_STORAGE_KEY = 'lf_selected_school_id';
 const DENSITY_STORAGE_KEY = 'lf_grid_density';
+const QUICK_SEARCH_CHIPS = [
+  'water bottle with Joe',
+  'white earbud',
+  'black glasses',
+  'house keys',
+];
+type ModeFilter = 'all' | 'claimable' | 'info_only' | 'high_value';
+type SortOrder = 'newest' | 'oldest';
 const densityListeners = new Set<() => void>();
 
 function subscribeDensity(callback: () => void) {
@@ -314,11 +327,27 @@ function DirectoryContent() {
   const [itemsError, setItemsError] = useState<string | null>(null);
 
   const [switcherOpen, setSwitcherOpen] = useState(false);
+  const [quickLookItem, setQuickLookItem] = useState<PublicLostItem | null>(
+    null
+  );
+  const [modeFilter, setModeFilter] = useState<ModeFilter>('all');
+  const [sortOrder, setSortOrder] = useState<SortOrder>('newest');
+  const [savedOnly, setSavedOnly] = useState(false);
+  const savedIds = useSavedItemIds();
+  const chipTypingTimerRef = useRef<number | null>(null);
   const [requestModalOverride, setRequestModalOverride] = useState<
     boolean | null
   >(null);
   const [schoolsRetryToken, setSchoolsRetryToken] = useState(0);
   const [itemsRetryToken, setItemsRetryToken] = useState(0);
+
+  useEffect(() => {
+    return () => {
+      if (chipTypingTimerRef.current) {
+        window.clearInterval(chipTypingTimerRef.current);
+      }
+    };
+  }, []);
 
   const requestModalOpen =
     requestModalOverride ?? searchParams.get('request-school') === '1';
@@ -363,6 +392,13 @@ function DirectoryContent() {
           }
         } else if (storedSchool && list.some((s) => s.id === storedSchool)) {
           setSelectedSchoolId(storedSchool);
+        } else if (list.length > 0) {
+          // Smart default: show the pilot school's live catalog immediately
+          const pilot =
+            list.find((s) => s.isPilot) ??
+            list.find((s) => s.id === 'fallon-middle') ??
+            list[0];
+          setSelectedSchoolId(pilot.id);
         }
         setSchoolReady(true);
         setSchoolsLoading(false);
@@ -458,8 +494,14 @@ function DirectoryContent() {
   };
 
   const selectSchool = (school: School) => {
+    if (chipTypingTimerRef.current) {
+      window.clearInterval(chipTypingTimerRef.current);
+      chipTypingTimerRef.current = null;
+    }
     setSelectedSchoolId(school.id);
     setCategory('all');
+    setModeFilter('all');
+    setSavedOnly(false);
     setSearchInput('');
     setDebouncedQuery('');
     try {
@@ -469,8 +511,46 @@ function DirectoryContent() {
     }
   };
 
+  const applySearchChip = (prompt: string) => {
+    if (chipTypingTimerRef.current) {
+      window.clearInterval(chipTypingTimerRef.current);
+      chipTypingTimerRef.current = null;
+    }
+    setSavedOnly(false);
+    const reduced =
+      typeof window !== 'undefined' &&
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    if (reduced) {
+      setSearchInput(prompt);
+      setDebouncedQuery(prompt);
+      searchInputRef.current?.focus();
+      return;
+    }
+    let idx = 0;
+    setSearchInput('');
+    chipTypingTimerRef.current = window.setInterval(() => {
+      idx += 2;
+      if (idx >= prompt.length) {
+        setSearchInput(prompt);
+        setDebouncedQuery(prompt);
+        if (chipTypingTimerRef.current) {
+          window.clearInterval(chipTypingTimerRef.current);
+          chipTypingTimerRef.current = null;
+        }
+      } else {
+        setSearchInput(prompt.slice(0, idx));
+      }
+    }, 24);
+  };
+
   const clearFilters = () => {
+    if (chipTypingTimerRef.current) {
+      window.clearInterval(chipTypingTimerRef.current);
+      chipTypingTimerRef.current = null;
+    }
     setCategory('all');
+    setModeFilter('all');
+    setSavedOnly(false);
     setSearchInput('');
     setDebouncedQuery('');
     searchInputRef.current?.focus();
@@ -479,26 +559,50 @@ function DirectoryContent() {
   const selectedSchool =
     schools.find((s) => s.id === selectedSchoolId) ?? null;
 
-  const hasActiveFilters = category !== 'all' || debouncedQuery.length > 0;
-  const isCenteredView = !selectedSchool;
+  const savedInSchoolCount = useMemo(
+    () => items.filter((item) => savedIds.includes(item.id)).length,
+    [items, savedIds]
+  );
+
+  const displayedItems = useMemo(() => {
+    let list = items;
+    if (savedOnly) {
+      list = list.filter((item) => savedIds.includes(item.id));
+    }
+    if (modeFilter === 'high_value') {
+      list = list.filter((item) => item.highValue);
+    } else if (modeFilter === 'claimable') {
+      list = list.filter((item) => item.mode === 'claimable' && !item.highValue);
+    } else if (modeFilter === 'info_only') {
+      list = list.filter((item) => item.mode === 'info_only' && !item.highValue);
+    }
+    if (sortOrder === 'oldest') {
+      return [...list].sort(
+        (a, b) => new Date(a.foundDate).getTime() - new Date(b.foundDate).getTime()
+      );
+    }
+    return list;
+  }, [items, savedOnly, savedIds, modeFilter, sortOrder]);
+
+  const hasActiveFilters =
+    category !== 'all' ||
+    debouncedQuery.length > 0 ||
+    modeFilter !== 'all' ||
+    savedOnly;
   const gridColsClass =
     density === 'compact'
       ? 'grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4'
       : 'grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3';
 
   return (
-    <main className="mx-auto min-h-[calc(100vh-12rem)] max-w-[1160px] px-4 pt-8 pb-8 sm:px-6 sm:pt-12">
-      {/* Calm editorial hero: 16 words total, centered cleanly during school selection */}
-      <section
-        className={`transition-all duration-300 ${
-          isCenteredView ? 'mx-auto max-w-2xl text-center' : 'max-w-2xl'
-        }`}
-      >
+    <main className="mx-auto min-h-[calc(100vh-12rem)] max-w-[1160px] px-4 pt-8 pb-8 sm:px-6 sm:pt-10">
+      {/* Calm editorial hero: 16 words total */}
+      <section className="max-w-2xl">
         <h1 className="text-3xl font-semibold tracking-tight text-[var(--ink-primary)] sm:text-4xl">
           <BlurText text="Find what you lost at school." />
         </h1>
-        <FadeContent delayMs={180} durationMs={420}>
-          <p className="mt-3 text-base leading-relaxed text-[var(--ink-secondary)]">
+        <FadeContent delayMs={160} durationMs={400}>
+          <p className="mt-2.5 text-base leading-relaxed text-[var(--ink-secondary)]">
             Search items turned in to your school office. No account needed.
           </p>
         </FadeContent>
@@ -506,18 +610,17 @@ function DirectoryContent() {
 
       {/* Initial loading state before schools resolve */}
       {schoolsLoading && !schoolReady ? (
-        <section className="mx-auto mt-10 max-w-2xl">
-          <div className="card-elevated rounded-xl p-6">
-            <div className="skeleton-shimmer h-6 w-48 rounded" />
-            <div className="mt-5 space-y-3">
-              {Array.from({ length: 4 }).map((_, i) => (
-                <div key={i} className="skeleton-shimmer h-16 w-full rounded-lg" />
-              ))}
-            </div>
+        <section className="mt-8 space-y-5">
+          <div className="flex gap-2 overflow-hidden">
+            {Array.from({ length: 5 }).map((_, i) => (
+              <div key={i} className="skeleton-shimmer h-10 w-36 shrink-0 rounded-full" />
+            ))}
           </div>
+          <div className="skeleton-shimmer h-[52px] w-full rounded-xl" />
+          <ItemGridSkeleton />
         </section>
       ) : schoolsError ? (
-        <section className="mx-auto mt-10 max-w-xl">
+        <section className="mt-8 max-w-xl">
           <div
             role="alert"
             className="card-elevated rounded-xl border-[var(--danger)]/25 p-6"
@@ -537,7 +640,7 @@ function DirectoryContent() {
                 <button
                   type="button"
                   onClick={retryLoadSchools}
-                  className="mt-4 inline-flex min-h-[44px] items-center justify-center rounded-lg bg-[var(--accent)] px-4 text-sm font-semibold text-white transition-all hover:bg-[var(--accent-hover)] active:scale-[0.99]"
+                  className="mt-4 inline-flex min-h-[44px] items-center justify-center rounded-lg bg-[var(--accent)] px-4 text-sm font-semibold text-white transition-all hover:bg-[var(--accent-hover)] active:scale-[0.99] cursor-pointer"
                 >
                   Try again
                 </button>
@@ -546,103 +649,86 @@ function DirectoryContent() {
           </div>
         </section>
       ) : !selectedSchool ? (
-        /* Centered School Picker state with AnimatedList */
-        <FadeContent delayMs={120} durationMs={400} className="mx-auto mt-10 max-w-2xl">
-          <section aria-label="Select your school">
-            <div className="card-elevated overflow-hidden rounded-xl">
-              <div className="border-b border-[var(--border-hairline)] px-5 py-4 sm:px-6">
-                <h2 className="text-lg font-semibold text-[var(--ink-primary)]">
-                  Select your school
-                </h2>
-              </div>
-
-              <AnimatedList
-                items={schools}
-                getKey={(s) => s.id}
-                staggerMs={45}
-                className="divide-y divide-[var(--border-hairline)]"
-                renderItem={(school) => (
-                  <button
-                    type="button"
-                    onClick={() => selectSchool(school)}
-                    className="group flex min-h-[68px] w-full flex-col gap-1 px-5 py-4 text-left transition-all duration-150 hover:bg-[var(--bg-muted)] hover:pl-6 focus-visible:bg-[var(--accent-soft)] focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--accent)] active:scale-[0.998] sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:px-6 sm:hover:pl-7 cursor-pointer"
-                  >
-                    <div className="min-w-0">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <span className="text-base font-semibold text-[var(--ink-primary)]">
-                          {school.name}
+        <section className="mt-8 max-w-xl rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-6 text-center">
+          <h2 className="text-lg font-semibold text-[var(--ink-primary)]">
+            No schools listed yet
+          </h2>
+          <p className="mt-1.5 text-sm text-[var(--ink-secondary)]">
+            Request your school to start tracking lost items.
+          </p>
+          <button
+            type="button"
+            onClick={() => setRequestModalOverride(true)}
+            className="mt-4 inline-flex min-h-[44px] items-center justify-center rounded-lg bg-[var(--accent)] px-4 text-sm font-semibold text-white transition-colors hover:bg-[var(--accent-hover)] cursor-pointer"
+          >
+            Request your school
+          </button>
+        </section>
+      ) : (
+        /* Active School Feed — shown immediately */
+        <div className="mt-7 space-y-5">
+          {/* Interactive 1-tap School Switcher Strip */}
+          <section aria-label="Choose your school" className="space-y-3">
+            <div className="-mx-4 overflow-x-auto px-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:mx-0 sm:px-0">
+              <div
+                role="tablist"
+                aria-label="Schools"
+                className="flex w-max items-center gap-2 sm:w-auto sm:flex-wrap"
+              >
+                {schools.map((school) => {
+                  const active = school.id === selectedSchool.id;
+                  return (
+                    <button
+                      key={school.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={active}
+                      onClick={() => selectSchool(school)}
+                      className={`inline-flex min-h-[42px] shrink-0 items-center gap-2 whitespace-nowrap rounded-full px-4 text-sm font-semibold transition-all cursor-pointer active:scale-[0.98] ${
+                        active
+                          ? 'bg-[var(--accent)] text-white shadow-sm'
+                          : 'border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--ink-secondary)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-muted)] hover:text-[var(--ink-primary)]'
+                      }`}
+                    >
+                      <span>{school.name.replace(/ School$/, '')}</span>
+                      {school.isPilot && (
+                        <span
+                          className={`rounded-full px-1.5 py-0.5 text-[11px] font-semibold leading-none ${
+                            active
+                              ? 'bg-white/20 text-white'
+                              : 'bg-[var(--accent-soft)] text-[var(--accent-text)]'
+                          }`}
+                        >
+                          Pilot
                         </span>
-                        {school.isPilot && (
-                          <span className="rounded bg-[var(--accent-soft)] px-2 py-0.5 text-sm font-semibold text-[var(--accent)]">
-                            Pilot
-                          </span>
-                        )}
-                      </div>
-                      <p className="mt-0.5 text-sm text-[var(--ink-secondary)]">
-                        {school.officeLocation}
-                      </p>
-                    </div>
-                    <span className="shrink-0 text-sm text-[var(--ink-secondary)]">
-                      {school.officeHours}
-                    </span>
-                  </button>
-                )}
-              />
-
-              <div className="border-t border-[var(--border-hairline)] bg-[var(--bg-ground)] px-5 py-3.5 sm:px-6 text-center sm:text-left">
+                      )}
+                    </button>
+                  );
+                })}
                 <button
                   type="button"
                   onClick={() => setRequestModalOverride(true)}
-                  className="inline-flex min-h-[44px] items-center text-sm font-normal text-[var(--ink-secondary)] underline underline-offset-4 transition-colors hover:text-[var(--ink-primary)] cursor-pointer"
+                  className="inline-flex min-h-[42px] shrink-0 items-center whitespace-nowrap rounded-full border border-dashed border-[var(--border-strong)] px-3.5 text-sm font-normal text-[var(--ink-secondary)] transition-colors hover:border-[var(--accent-text)]/50 hover:text-[var(--ink-primary)] cursor-pointer"
                 >
-                  Don&apos;t see your school? Request it
+                  + Request school
                 </button>
               </div>
             </div>
-          </section>
-        </FadeContent>
-      ) : (
-        /* Active School Feed state */
-        <div className="mt-8 space-y-6">
-          {/* Compact selected school bar */}
-          <section
-            aria-label="Selected school"
-            className="flex flex-col gap-3 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:px-5"
-          >
-            <div className="min-w-0 space-y-1">
-              <div className="flex flex-wrap items-center gap-2">
-                <h2 className="text-base font-semibold text-[var(--ink-primary)]">
-                  {selectedSchool.name}
-                </h2>
-                {selectedSchool.isPilot && (
-                  <span className="rounded bg-[var(--accent-soft)] px-2 py-0.5 text-sm font-semibold text-[var(--accent)]">
-                    Pilot
-                  </span>
-                )}
-              </div>
-              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-[var(--ink-secondary)]">
-                <span className="inline-flex items-center gap-1.5">
-                  <MapPin className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                  {selectedSchool.officeLocation}
-                </span>
-                <span className="inline-flex items-center gap-1.5">
-                  <Clock className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                  {selectedSchool.officeHours}
-                </span>
-              </div>
+
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-[var(--ink-secondary)]">
+              <span className="inline-flex items-center gap-1.5">
+                <MapPin className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                {selectedSchool.officeLocation}
+              </span>
+              <span className="inline-flex items-center gap-1.5 tabular-nums">
+                <Clock className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                {selectedSchool.officeHours}
+              </span>
             </div>
-
-            <button
-              type="button"
-              onClick={() => setSwitcherOpen(true)}
-              className="inline-flex min-h-[44px] shrink-0 items-center justify-center rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-ground)] px-4 text-sm font-semibold text-[var(--ink-primary)] transition-colors hover:bg-[var(--bg-muted)]"
-            >
-              Change school
-            </button>
           </section>
 
-          {/* Search & Category Filters */}
-          <section aria-label="Search and filter items" className="space-y-4">
+          {/* Natural-Language Search + One-Tap Prompt Chips */}
+          <section aria-label="Search and filter items" className="space-y-3.5">
             <div className="relative">
               <label htmlFor={searchInputId} className="sr-only">
                 Describe the item you lost
@@ -656,48 +742,81 @@ function DirectoryContent() {
                 id={searchInputId}
                 type="search"
                 value={searchInput}
-                onChange={(e) => setSearchInput(e.target.value)}
+                onChange={(e) => {
+                  if (chipTypingTimerRef.current) {
+                    window.clearInterval(chipTypingTimerRef.current);
+                    chipTypingTimerRef.current = null;
+                  }
+                  setSearchInput(e.target.value);
+                }}
                 onFocus={() => setSearchFocused(true)}
                 onBlur={() => setSearchFocused(false)}
                 placeholder={typedPlaceholder}
                 suppressHydrationWarning
-                className="min-h-[52px] w-full rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] py-3 pr-12 pl-12 text-base text-[var(--ink-primary)] placeholder:text-[var(--ink-secondary)]/85 transition-colors focus:border-[var(--accent)] focus:outline-none [&::-webkit-search-cancel-button]:hidden"
+                className="min-h-[54px] w-full rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] py-3 pr-12 pl-12 text-base text-[var(--ink-primary)] placeholder:text-[var(--ink-secondary)]/85 transition-colors focus:border-[var(--accent-text)] focus:outline-none [&::-webkit-search-cancel-button]:hidden"
               />
               {searchInput && (
                 <button
                   type="button"
                   onClick={() => {
+                    if (chipTypingTimerRef.current) {
+                      window.clearInterval(chipTypingTimerRef.current);
+                      chipTypingTimerRef.current = null;
+                    }
                     setSearchInput('');
                     setDebouncedQuery('');
                     searchInputRef.current?.focus();
                   }}
                   aria-label="Clear search"
-                  className="absolute top-1/2 right-1.5 inline-flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-lg text-[var(--ink-secondary)] transition-colors hover:bg-[var(--bg-muted)] hover:text-[var(--ink-primary)]"
+                  className="absolute top-1/2 right-1.5 inline-flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-lg text-[var(--ink-secondary)] transition-colors hover:bg-[var(--bg-muted)] hover:text-[var(--ink-primary)] cursor-pointer"
                 >
                   <X className="h-4 w-4" />
                 </button>
               )}
             </div>
 
-            <div className="-mx-4 overflow-x-auto px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:mx-0 sm:px-0">
+            {!searchInput && (
+              <div className="flex flex-wrap items-center gap-2 text-xs">
+                <span className="inline-flex items-center gap-1 text-[var(--ink-secondary)]">
+                  <Sparkles className="h-3.5 w-3.5 text-[var(--accent-text)]" aria-hidden="true" />
+                  Try:
+                </span>
+                {QUICK_SEARCH_CHIPS.map((prompt) => (
+                  <button
+                    key={prompt}
+                    type="button"
+                    onClick={() => applySearchChip(prompt)}
+                    className="inline-flex min-h-[30px] items-center rounded-full border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3 text-xs font-normal text-[var(--ink-secondary)] transition-all hover:border-[var(--accent-text)]/45 hover:bg-[var(--accent-soft)] hover:text-[var(--accent-text)] active:scale-[0.97] cursor-pointer"
+                  >
+                    &ldquo;{prompt}&rdquo;
+                  </button>
+                ))}
+              </div>
+            )}
+
+            {/* Category Pills + Saved Filter */}
+            <div className="-mx-4 overflow-x-auto px-4 pb-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:mx-0 sm:px-0">
               <div
                 role="group"
                 aria-label="Item categories"
                 className="flex w-max gap-2 sm:w-auto sm:flex-wrap"
               >
                 {CATEGORY_ORDER.map((cat) => {
-                  const active = category === cat;
+                  const active = category === cat && !savedOnly;
                   const label =
                     cat === 'all' ? 'All' : ITEM_CATEGORY_LABELS[cat];
                   return (
                     <button
                       key={cat}
                       type="button"
-                      onClick={() => setCategory(cat)}
+                      onClick={() => {
+                        setSavedOnly(false);
+                        setCategory(cat);
+                      }}
                       aria-pressed={active}
-                      className={`inline-flex min-h-[44px] shrink-0 items-center whitespace-nowrap rounded-full px-4 text-sm font-semibold transition-colors ${
+                      className={`inline-flex min-h-[40px] shrink-0 items-center whitespace-nowrap rounded-full px-3.5 text-sm font-semibold transition-all cursor-pointer active:scale-[0.97] ${
                         active
-                          ? 'bg-[var(--accent)] text-white'
+                          ? 'bg-[var(--ink-primary)] text-[var(--bg-ground)]'
                           : 'border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--ink-secondary)] hover:bg-[var(--bg-muted)] hover:text-[var(--ink-primary)]'
                       }`}
                     >
@@ -705,6 +824,35 @@ function DirectoryContent() {
                     </button>
                   );
                 })}
+
+                <button
+                  type="button"
+                  onClick={() => setSavedOnly((prev) => !prev)}
+                  aria-pressed={savedOnly}
+                  className={`inline-flex min-h-[40px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 text-sm font-semibold transition-all cursor-pointer active:scale-[0.97] ${
+                    savedOnly
+                      ? 'bg-[var(--accent)] text-white'
+                      : 'border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--ink-secondary)] hover:bg-[var(--bg-muted)] hover:text-[var(--ink-primary)]'
+                  }`}
+                >
+                  <Bookmark
+                    className="h-3.5 w-3.5"
+                    fill={savedOnly ? 'currentColor' : 'none'}
+                    aria-hidden="true"
+                  />
+                  <span>Saved</span>
+                  {savedInSchoolCount > 0 && (
+                    <span
+                      className={`tabular-nums rounded-full px-1.5 py-0.5 text-[11px] leading-none ${
+                        savedOnly
+                          ? 'bg-white/20 text-white'
+                          : 'bg-[var(--accent-soft)] text-[var(--accent-text)]'
+                      }`}
+                    >
+                      {savedInSchoolCount}
+                    </span>
+                  )}
+                </button>
               </div>
             </div>
           </section>
@@ -738,21 +886,23 @@ function DirectoryContent() {
               <div className="skeleton-shimmer h-5 w-20 rounded" />
               <ItemGridSkeleton />
             </div>
-          ) : !itemsError && items.length === 0 ? (
+          ) : !itemsError && displayedItems.length === 0 ? (
             <section className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-6 py-12 text-center">
               <h3 className="text-lg font-semibold text-[var(--ink-primary)]">
-                No matching items
+                {savedOnly ? 'No saved items yet' : 'No matching items'}
               </h3>
               <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-[var(--ink-secondary)]">
-                {hasActiveFilters
-                  ? 'Try a shorter description or check another category.'
-                  : `Nothing has been posted for ${selectedSchool.name} yet. Check back soon or ask at ${selectedSchool.officeLocation}.`}
+                {savedOnly
+                  ? 'Tap the bookmark icon on any item to save it here while you check with the office.'
+                  : hasActiveFilters
+                    ? 'Try a shorter description or clear your filters.'
+                    : `Nothing has been posted for ${selectedSchool.name} yet. Check back soon or ask at ${selectedSchool.officeLocation}.`}
               </p>
               {hasActiveFilters && (
                 <button
                   type="button"
                   onClick={clearFilters}
-                  className="mt-5 inline-flex min-h-[44px] items-center justify-center rounded-lg bg-[var(--accent)] px-5 text-sm font-semibold text-white transition-colors hover:bg-[var(--accent-hover)]"
+                  className="mt-5 inline-flex min-h-[44px] items-center justify-center rounded-lg bg-[var(--accent)] px-5 text-sm font-semibold text-white transition-colors hover:bg-[var(--accent-hover)] cursor-pointer"
                 >
                   Clear filters
                 </button>
@@ -760,57 +910,87 @@ function DirectoryContent() {
             </section>
           ) : (
             <section aria-label="Lost items" className="space-y-4">
-              <div className="flex items-center justify-between gap-3">
+              {/* Interactive Count + Mode Filter + Sort + Grid Density Toolbar */}
+              <div className="flex flex-wrap items-center justify-between gap-3">
                 <p className="text-sm text-[var(--ink-secondary)] tabular-nums">
-                  {total} {total === 1 ? 'item' : 'items'}
+                  {displayedItems.length}{' '}
+                  {displayedItems.length === 1 ? 'item' : 'items'}
+                  {total !== displayedItems.length ? ` of ${total}` : ''}
                 </p>
 
-                {/* Adjustable grid density toggle (desktop) */}
-                <div
-                  role="group"
-                  aria-label="Grid layout density"
-                  className="hidden lg:inline-flex items-center rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-0.5"
-                >
+                <div className="flex flex-wrap items-center gap-2">
+                  <select
+                    aria-label="Filter by pickup mode"
+                    value={modeFilter}
+                    onChange={(e) => setModeFilter(e.target.value as ModeFilter)}
+                    className="h-9 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-2.5 py-0 text-xs font-semibold leading-none text-[var(--ink-primary)] cursor-pointer"
+                  >
+                    <option value="all">All pickup modes</option>
+                    <option value="claimable">Claim Online</option>
+                    <option value="info_only">Office Pickup</option>
+                    <option value="high_value">High-Value</option>
+                  </select>
+
                   <button
                     type="button"
-                    aria-pressed={density === 'comfortable'}
-                    onClick={() => setStoredDensity('comfortable')}
-                    title="Comfortable 3-column grid"
-                    className={`inline-flex min-h-[32px] items-center gap-1.5 rounded-md px-2.5 text-xs font-semibold transition-all cursor-pointer ${
-                      density === 'comfortable'
-                        ? 'bg-[var(--accent-soft)] text-[var(--accent)]'
-                        : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
-                    }`}
+                    onClick={() =>
+                      setSortOrder((prev) =>
+                        prev === 'newest' ? 'oldest' : 'newest'
+                      )
+                    }
+                    className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-2.5 text-xs font-semibold text-[var(--ink-primary)] transition-colors hover:bg-[var(--bg-muted)] cursor-pointer"
                   >
-                    <Rows3 className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>Standard</span>
+                    <ArrowUpDown className="h-3.5 w-3.5 text-[var(--ink-secondary)]" aria-hidden="true" />
+                    <span>{sortOrder === 'newest' ? 'Newest' : 'Oldest'}</span>
                   </button>
-                  <button
-                    type="button"
-                    aria-pressed={density === 'compact'}
-                    onClick={() => setStoredDensity('compact')}
-                    title="Compact 4-column grid"
-                    className={`inline-flex min-h-[32px] items-center gap-1.5 rounded-md px-2.5 text-xs font-semibold transition-all cursor-pointer ${
-                      density === 'compact'
-                        ? 'bg-[var(--accent-soft)] text-[var(--accent)]'
-                        : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
-                    }`}
+
+                  {/* Adjustable grid density toggle (desktop) */}
+                  <div
+                    role="group"
+                    aria-label="Grid layout density"
+                    className="hidden lg:inline-flex items-center rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-0.5"
                   >
-                    <LayoutGrid className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>Compact</span>
-                  </button>
+                    <button
+                      type="button"
+                      aria-pressed={density === 'comfortable'}
+                      onClick={() => setStoredDensity('comfortable')}
+                      title="Comfortable 3-column grid"
+                      className={`inline-flex min-h-[30px] items-center gap-1.5 rounded-md px-2.5 text-xs font-semibold transition-all cursor-pointer ${
+                        density === 'comfortable'
+                          ? 'bg-[var(--accent-soft)] text-[var(--accent-text)]'
+                          : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
+                      }`}
+                    >
+                      <Rows3 className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>Standard</span>
+                    </button>
+                    <button
+                      type="button"
+                      aria-pressed={density === 'compact'}
+                      onClick={() => setStoredDensity('compact')}
+                      title="Compact 4-column grid"
+                      className={`inline-flex min-h-[30px] items-center gap-1.5 rounded-md px-2.5 text-xs font-semibold transition-all cursor-pointer ${
+                        density === 'compact'
+                          ? 'bg-[var(--accent-soft)] text-[var(--accent-text)]'
+                          : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
+                      }`}
+                    >
+                      <LayoutGrid className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>Compact</span>
+                    </button>
+                  </div>
                 </div>
               </div>
 
               <div className={`grid ${gridColsClass} transition-all duration-200`}>
-                {items.map((item, idx) => (
+                {displayedItems.map((item, idx) => (
                   <FadeContent
-                    key={`${activeItemsKey}-${item.id}`}
-                    delayMs={Math.min(idx * 40, 280)}
-                    durationMs={340}
+                    key={`${activeItemsKey}-${modeFilter}-${sortOrder}-${item.id}`}
+                    delayMs={Math.min(idx * 35, 260)}
+                    durationMs={320}
                     className="h-full"
                   >
-                    <ItemCard item={item} />
+                    <ItemCard item={item} onQuickLook={setQuickLookItem} />
                   </FadeContent>
                 ))}
               </div>
@@ -818,6 +998,12 @@ function DirectoryContent() {
           )}
         </div>
       )}
+
+      <QuickLookModal
+        item={quickLookItem}
+        school={selectedSchool}
+        onClose={() => setQuickLookItem(null)}
+      />
 
       <SchoolPickerModal
         open={switcherOpen}
@@ -840,17 +1026,18 @@ export function DirectoryClient() {
   return (
     <Suspense
       fallback={
-        <main className="mx-auto min-h-[calc(100vh-12rem)] max-w-[1160px] px-4 pt-8 pb-8 sm:px-6 sm:pt-12">
-          <div className="mx-auto max-w-2xl text-center">
+        <main className="mx-auto min-h-[calc(100vh-12rem)] max-w-[1160px] px-4 pt-8 pb-8 sm:px-6 sm:pt-10">
+          <div className="max-w-2xl">
             <h1 className="text-3xl font-semibold tracking-tight text-[var(--ink-primary)] sm:text-4xl">
               Find what you lost at school.
             </h1>
-            <p className="mt-3 text-base leading-relaxed text-[var(--ink-secondary)]">
+            <p className="mt-2.5 text-base leading-relaxed text-[var(--ink-secondary)]">
               Search items turned in to your school office. No account needed.
             </p>
           </div>
-          <div className="mx-auto mt-10 max-w-2xl">
-            <div className="skeleton-shimmer h-64 w-full rounded-xl" />
+          <div className="mt-8 space-y-5">
+            <div className="skeleton-shimmer h-[54px] w-full rounded-xl" />
+            <ItemGridSkeleton />
           </div>
         </main>
       }

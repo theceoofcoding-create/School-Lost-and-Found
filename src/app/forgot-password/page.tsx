@@ -86,7 +86,7 @@ export default function ForgotPasswordPage() {
         <FadeContent durationMs={380} className="card-elevated w-full max-w-[440px] rounded-xl p-6 sm:p-8">
           {sentMessage ? (
             <div className="space-y-4">
-              <div className="inline-flex h-12 w-12 items-center justify-center rounded-full bg-[var(--accent-soft)] text-[var(--accent)]">
+              <div className="inline-flex h-12 w-12 items-center justify-center rounded-full bg-[var(--accent-soft)] text-[var(--accent-text)]">
                 <CheckmarkDraw className="h-7 w-7" />
               </div>
               <h1 className="text-2xl font-semibold tracking-tight text-[var(--ink-primary)]">
