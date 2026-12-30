@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import {
@@ -22,6 +22,10 @@ import { useAdmin } from '@/components/admin/AdminContext';
 import { ConfirmDialog } from '@/components/admin/ConfirmDialog';
 import { EditItemModal } from '@/components/admin/EditItemModal';
 import { daysSince, formatShortDate } from '@/components/admin/imageUtils';
+import { FadeContent } from '@/components/motion/FadeContent';
+import { fireCampusConfetti } from '@/components/motion/confetti';
+
+const emptySubscribe = () => () => {};
 
 const TABS: { key: ItemStatus; label: string }[] = [
   { key: 'active', label: 'Active' },
@@ -41,6 +45,26 @@ export default function AdminItemsPage() {
   const [deletingItem, setDeletingItem] = useState<LostItem | null>(null);
   const [deletingBusy, setDeletingBusy] = useState(false);
   const [busyItemIds, setBusyItemIds] = useState<Record<string, boolean>>({});
+  const [exitingItemIds, setExitingItemIds] = useState<Record<string, boolean>>({});
+  const [bumpedTab, setBumpedTab] = useState<ItemStatus | null>(null);
+  const bumpTimerRef = useRef<number | null>(null);
+  const isClient = useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false
+  );
+
+  useEffect(() => {
+    return () => {
+      if (bumpTimerRef.current) window.clearTimeout(bumpTimerRef.current);
+    };
+  }, []);
+
+  const triggerTabBump = (tab: ItemStatus) => {
+    setBumpedTab(tab);
+    if (bumpTimerRef.current) window.clearTimeout(bumpTimerRef.current);
+    bumpTimerRef.current = window.setTimeout(() => setBumpedTab(null), 420);
+  };
 
   const autoArchiveDays = school?.autoArchiveDays ?? 30;
 
@@ -102,14 +126,38 @@ export default function AdminItemsPage() {
     [items, activeTab]
   );
 
-  async function handleStatusChange(item: LostItem, nextStatus: ItemStatus) {
+  async function handleStatusChange(
+    item: LostItem,
+    nextStatus: ItemStatus,
+    originEl?: HTMLElement | null
+  ) {
     const previous = items;
     setNotice(null);
     setBusyItemIds((prev) => ({ ...prev, [item.id]: true }));
+
+    // Celebrate returning an item immediately with Campus Forest confetti & smooth row exit
+    if (nextStatus === 'returned') {
+      fireCampusConfetti(originEl);
+      setExitingItemIds((prev) => ({ ...prev, [item.id]: true }));
+      const reduced =
+        typeof window !== 'undefined' &&
+        window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+      if (!reduced) {
+        await new Promise((resolve) => window.setTimeout(resolve, 320));
+      }
+    }
+
     // Optimistic status update
     setItems((prev) =>
       prev.map((entry) => (entry.id === item.id ? { ...entry, status: nextStatus } : entry))
     );
+    setExitingItemIds((prev) => {
+      if (!prev[item.id]) return prev;
+      const copy = { ...prev };
+      delete copy[item.id];
+      return copy;
+    });
+    triggerTabBump(nextStatus);
 
     try {
       const res = await fetch(`/api/items/${encodeURIComponent(item.id)}`, {
@@ -269,7 +317,9 @@ export default function AdminItemsPage() {
             >
               <span>{tab.label}</span>
               <span
-                className={`tabular-nums rounded-full px-2 py-0.5 text-[12px] font-semibold ${
+                className={`tabular-nums rounded-full px-2 py-0.5 text-[12px] font-semibold inline-flex items-center justify-center ${
+                  bumpedTab === tab.key ? 'count-bump' : ''
+                } ${
                   active
                     ? 'bg-[var(--accent-soft)] text-[var(--accent)]'
                     : 'bg-[var(--bg-muted)] text-[var(--ink-secondary)]'
@@ -320,16 +370,23 @@ export default function AdminItemsPage() {
         </div>
       ) : (
         <ul className="space-y-3">
-          {visibleItems.map((item) => {
-            const ageDays = daysSince(item.foundDate);
-            const isPastExpiry = item.status === 'active' && ageDays >= autoArchiveDays;
+          {visibleItems.map((item, idx) => {
+            const ageDays = isClient ? daysSince(item.foundDate) : 0;
+            const isPastExpiry =
+              isClient && item.status === 'active' && ageDays >= autoArchiveDays;
             const busy = Boolean(busyItemIds[item.id]);
+            const exiting = Boolean(exitingItemIds[item.id]);
 
             return (
               <li
                 key={item.id}
-                className="card-elevated rounded-xl p-4 flex flex-col gap-4 sm:flex-row sm:items-center"
+                className={exiting ? 'row-exit-collapse' : ''}
               >
+                <FadeContent
+                  delayMs={Math.min(idx * 35, 240)}
+                  durationMs={320}
+                  className="card-elevated card-elevated-hover rounded-xl p-4 flex flex-col gap-4 sm:flex-row sm:items-center"
+                >
                 <div className="flex items-start gap-4 flex-1 min-w-0">
                   <div className="relative h-20 w-24 shrink-0 overflow-hidden rounded-lg bg-[var(--bg-muted)] border hairline-border">
                     <Image
@@ -388,8 +445,8 @@ export default function AdminItemsPage() {
                     <button
                       type="button"
                       disabled={busy}
-                      onClick={() => void handleStatusChange(item, 'returned')}
-                      className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg bg-[var(--accent-soft)] px-3.5 text-[13px] font-semibold text-[var(--accent)] hover:bg-[var(--accent)] hover:text-white transition-colors cursor-pointer disabled:opacity-60"
+                      onClick={(e) => void handleStatusChange(item, 'returned', e.currentTarget)}
+                      className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg bg-[var(--accent-soft)] px-3.5 text-[13px] font-semibold text-[var(--accent)] hover:bg-[var(--accent)] hover:text-white active:scale-[0.98] transition-all cursor-pointer disabled:opacity-60"
                     >
                       <Check className="h-4 w-4" aria-hidden="true" />
                       <span>Mark returned</span>
@@ -398,8 +455,8 @@ export default function AdminItemsPage() {
                     <button
                       type="button"
                       disabled={busy}
-                      onClick={() => void handleStatusChange(item, 'active')}
-                      className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border hairline-border bg-[var(--bg-surface)] px-3.5 text-[13px] font-semibold text-[var(--ink-primary)] hover:bg-[var(--bg-muted)] transition-colors cursor-pointer disabled:opacity-60"
+                      onClick={(e) => void handleStatusChange(item, 'active', e.currentTarget)}
+                      className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border hairline-border bg-[var(--bg-surface)] px-3.5 text-[13px] font-semibold text-[var(--ink-primary)] hover:bg-[var(--bg-muted)] active:scale-[0.98] transition-all cursor-pointer disabled:opacity-60"
                     >
                       <RotateCcw className="h-4 w-4" aria-hidden="true" />
                       <span>Restore</span>
@@ -425,6 +482,7 @@ export default function AdminItemsPage() {
                     <Trash2 className="h-4 w-4" aria-hidden="true" />
                   </button>
                 </div>
+                </FadeContent>
               </li>
             );
           })}

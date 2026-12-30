@@ -4,6 +4,7 @@ import { useState, type FormEvent } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { ArrowLeft } from 'lucide-react';
+import { FadeContent } from '@/components/motion/FadeContent';
 import { BrandMark } from '@/components/shared/SiteHeader';
 
 export default function SignupPage() {
@@ -91,7 +92,7 @@ export default function SignupPage() {
       </header>
 
       <main className="flex-1 flex items-start justify-center px-5 pt-4 pb-16 sm:pt-8">
-        <div className="card-elevated w-full max-w-[460px] rounded-xl p-6 sm:p-8">
+        <FadeContent durationMs={380} className="card-elevated w-full max-w-[460px] rounded-xl p-6 sm:p-8">
           <h1 className="text-2xl font-semibold tracking-tight text-[var(--ink-primary)]">
             Request school access
           </h1>
@@ -108,7 +109,7 @@ export default function SignupPage() {
             </div>
           )}
 
-          <form onSubmit={handleSubmit} noValidate className="mt-6 space-y-4">
+          <form onSubmit={handleSubmit} noValidate suppressHydrationWarning className="mt-6 space-y-4">
             <div>
               <label
                 htmlFor="signup-school"
@@ -238,7 +239,8 @@ export default function SignupPage() {
             <button
               type="submit"
               disabled={submitting}
-              className="w-full min-h-[44px] rounded-lg bg-[var(--accent)] px-4 text-sm font-semibold text-white hover:bg-[var(--accent-hover)] transition-colors cursor-pointer disabled:opacity-60"
+              suppressHydrationWarning
+              className="w-full min-h-[44px] rounded-lg bg-[var(--accent)] px-4 text-sm font-semibold text-white hover:bg-[var(--accent-hover)] active:scale-[0.99] transition-all cursor-pointer disabled:opacity-60"
             >
               {submitting ? 'Creating account…' : 'Create staff account'}
             </button>
@@ -271,7 +273,7 @@ export default function SignupPage() {
               Sign in
             </Link>
           </p>
-        </div>
+        </FadeContent>
       </main>
     </div>
   );

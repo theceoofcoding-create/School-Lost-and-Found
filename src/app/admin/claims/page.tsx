@@ -1,11 +1,13 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import Image from 'next/image';
 import { Check, ClipboardList, ShieldCheck, X } from 'lucide-react';
 import type { ClaimRequest, ClaimStatus } from '@/types/domain';
 import { useAdmin } from '@/components/admin/AdminContext';
 import { formatShortDate } from '@/components/admin/imageUtils';
+import { FadeContent } from '@/components/motion/FadeContent';
+import { fireCampusConfetti } from '@/components/motion/confetti';
 
 const CLAIM_TABS: { key: ClaimStatus; label: string }[] = [
   { key: 'pending', label: 'Pending' },
@@ -21,6 +23,21 @@ export default function AdminClaimsPage() {
   const [activeTab, setActiveTab] = useState<ClaimStatus>('pending');
   const [notice, setNotice] = useState<{ tone: 'accent' | 'danger'; text: string } | null>(null);
   const [busyIds, setBusyIds] = useState<Record<string, boolean>>({});
+  const [exitingIds, setExitingIds] = useState<Record<string, boolean>>({});
+  const [bumpedTab, setBumpedTab] = useState<ClaimStatus | null>(null);
+  const bumpTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (bumpTimerRef.current) window.clearTimeout(bumpTimerRef.current);
+    };
+  }, []);
+
+  const triggerTabBump = (tab: ClaimStatus) => {
+    setBumpedTab(tab);
+    if (bumpTimerRef.current) window.clearTimeout(bumpTimerRef.current);
+    bumpTimerRef.current = window.setTimeout(() => setBumpedTab(null), 420);
+  };
 
   useEffect(() => {
     let active = true;
@@ -59,9 +76,16 @@ export default function AdminClaimsPage() {
     [claims, activeTab]
   );
 
-  async function updateClaimStatus(claim: ClaimRequest, nextStatus: ClaimStatus) {
+  async function updateClaimStatus(
+    claim: ClaimRequest,
+    nextStatus: ClaimStatus,
+    originEl?: HTMLElement | null
+  ) {
     setNotice(null);
     setBusyIds((prev) => ({ ...prev, [claim.id]: true }));
+    if (nextStatus === 'completed') {
+      fireCampusConfetti(originEl);
+    }
     try {
       const res = await fetch(`/api/claims/${encodeURIComponent(claim.id)}`, {
         method: 'PATCH',
@@ -72,6 +96,13 @@ export default function AdminClaimsPage() {
       if (!res.ok) {
         setNotice({ tone: 'danger', text: data.error || 'Could not update claim.' });
         return;
+      }
+      const reduced =
+        typeof window !== 'undefined' &&
+        window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+      if (!reduced) {
+        setExitingIds((prev) => ({ ...prev, [claim.id]: true }));
+        await new Promise((resolve) => window.setTimeout(resolve, 300));
       }
       const updated = data.claim as ClaimRequest;
       setClaims((prev) =>
@@ -87,6 +118,13 @@ export default function AdminClaimsPage() {
             : entry
         )
       );
+      setExitingIds((prev) => {
+        if (!prev[claim.id]) return prev;
+        const copy = { ...prev };
+        delete copy[claim.id];
+        return copy;
+      });
+      triggerTabBump(nextStatus);
       void refreshPendingClaims();
       setNotice({
         tone: 'accent',
@@ -158,7 +196,9 @@ export default function AdminClaimsPage() {
             >
               <span>{tab.label}</span>
               <span
-                className={`tabular-nums rounded-full px-2 py-0.5 text-[12px] font-semibold ${
+                className={`tabular-nums rounded-full px-2 py-0.5 text-[12px] font-semibold inline-flex items-center justify-center ${
+                  bumpedTab === tab.key ? 'count-bump' : ''
+                } ${
                   active
                     ? 'bg-[var(--accent-soft)] text-[var(--accent)]'
                     : 'bg-[var(--bg-muted)] text-[var(--ink-secondary)]'
@@ -202,13 +242,19 @@ export default function AdminClaimsPage() {
         </div>
       ) : (
         <ul className="space-y-4">
-          {visibleClaims.map((claim) => {
+          {visibleClaims.map((claim, idx) => {
             const busy = Boolean(busyIds[claim.id]);
+            const exiting = Boolean(exitingIds[claim.id]);
             const contactLabel =
               claim.contactType === 'student_id' ? 'Student ID' : 'Parent Email';
 
             return (
-              <li key={claim.id} className="card-elevated rounded-xl p-5 space-y-4">
+              <li key={claim.id} className={exiting ? 'row-exit-collapse' : ''}>
+                <FadeContent
+                  delayMs={Math.min(idx * 40, 240)}
+                  durationMs={320}
+                  className="card-elevated card-elevated-hover rounded-xl p-5 space-y-4"
+                >
                 <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
                   <div className="flex items-start gap-4 min-w-0">
                     <div className="relative h-16 w-20 shrink-0 overflow-hidden rounded-lg border hairline-border bg-[var(--bg-muted)]">
@@ -306,8 +352,8 @@ export default function AdminClaimsPage() {
                         <button
                           type="button"
                           disabled={busy}
-                          onClick={() => void updateClaimStatus(claim, 'approved')}
-                          className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg bg-[var(--accent)] px-4 text-sm font-semibold text-white hover:bg-[var(--accent-hover)] transition-colors cursor-pointer disabled:opacity-60"
+                          onClick={(e) => void updateClaimStatus(claim, 'approved', e.currentTarget)}
+                          className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg bg-[var(--accent)] px-4 text-sm font-semibold text-white hover:bg-[var(--accent-hover)] active:scale-[0.98] transition-all cursor-pointer disabled:opacity-60"
                         >
                           <Check className="h-4 w-4" aria-hidden="true" />
                           <span>Set aside</span>
@@ -318,8 +364,8 @@ export default function AdminClaimsPage() {
                         <button
                           type="button"
                           disabled={busy}
-                          onClick={() => void updateClaimStatus(claim, 'completed')}
-                          className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg bg-[var(--accent)] px-4 text-sm font-semibold text-white hover:bg-[var(--accent-hover)] transition-colors cursor-pointer disabled:opacity-60"
+                          onClick={(e) => void updateClaimStatus(claim, 'completed', e.currentTarget)}
+                          className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg bg-[var(--accent)] px-4 text-sm font-semibold text-white hover:bg-[var(--accent-hover)] active:scale-[0.98] transition-all cursor-pointer disabled:opacity-60"
                         >
                           <ShieldCheck className="h-4 w-4" aria-hidden="true" />
                           <span>Confirm picked up</span>
@@ -329,8 +375,8 @@ export default function AdminClaimsPage() {
                       <button
                         type="button"
                         disabled={busy}
-                        onClick={() => void updateClaimStatus(claim, 'declined')}
-                        className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border hairline-border bg-[var(--bg-surface)] px-4 text-sm font-semibold text-[var(--ink-primary)] hover:bg-[var(--danger-soft)] hover:text-[var(--danger)] hover:border-[var(--danger)]/30 transition-colors cursor-pointer disabled:opacity-60"
+                        onClick={(e) => void updateClaimStatus(claim, 'declined', e.currentTarget)}
+                        className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border hairline-border bg-[var(--bg-surface)] px-4 text-sm font-semibold text-[var(--ink-primary)] hover:bg-[var(--danger-soft)] hover:text-[var(--danger)] hover:border-[var(--danger)]/30 active:scale-[0.98] transition-all cursor-pointer disabled:opacity-60"
                       >
                         <X className="h-4 w-4" aria-hidden="true" />
                         <span>Decline</span>
@@ -338,6 +384,7 @@ export default function AdminClaimsPage() {
                     </div>
                   </div>
                 )}
+                </FadeContent>
               </li>
             );
           })}

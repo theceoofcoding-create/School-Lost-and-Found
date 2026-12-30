@@ -84,7 +84,7 @@ function OfficeSettingsForm({
   }
 
   return (
-    <section className="no-print card-elevated rounded-xl p-5 sm:p-6 space-y-5 max-w-2xl">
+    <section className="no-print card-elevated rounded-xl p-5 sm:p-6 space-y-5 w-full">
       <div>
         <h2 className="text-lg font-semibold text-[var(--ink-primary)]">
           Office information
@@ -234,7 +234,7 @@ export default function AdminSettingsPage() {
   const { school, providers, setSchool } = useAdmin();
 
   return (
-    <div className="space-y-8">
+    <div className="mx-auto max-w-4xl space-y-8">
       <header className="no-print">
         <h1 className="text-2xl font-semibold tracking-tight text-[var(--ink-primary)]">
           Settings
@@ -247,11 +247,11 @@ export default function AdminSettingsPage() {
       {school ? (
         <OfficeSettingsForm key={school.id} school={school} onSavedSchool={setSchool} />
       ) : (
-        <div className="no-print h-80 max-w-2xl rounded-xl skeleton-shimmer" aria-hidden="true" />
+        <div className="no-print h-80 w-full rounded-xl skeleton-shimmer" aria-hidden="true" />
       )}
 
       {/* Connected Services + Export */}
-      <div className="no-print grid grid-cols-1 md:grid-cols-2 gap-5 max-w-4xl">
+      <div className="no-print grid grid-cols-1 md:grid-cols-2 gap-5 w-full">
         <section className="card-elevated rounded-xl p-5 sm:p-6 space-y-4">
           <h2 className="text-lg font-semibold text-[var(--ink-primary)]">
             Connected services
@@ -304,7 +304,7 @@ export default function AdminSettingsPage() {
 
       {/* Printable hallway QR poster */}
       {school && (
-        <section className="pt-4 border-t hairline-border print:!border-0 print:!pt-0 max-w-4xl">
+        <section className="pt-4 border-t hairline-border print:!border-0 print:!pt-0 w-full">
           <QrPosterCard school={school} />
         </section>
       )}

@@ -1,12 +1,11 @@
 'use client';
 
-import { useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore, type FormEvent, type KeyboardEvent } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import {
   AlertTriangle,
   Camera,
-  CheckCircle2,
   ExternalLink,
   Plus,
   Sparkles,
@@ -22,6 +21,11 @@ import {
 } from '@/types/domain';
 import { useAdmin } from '@/components/admin/AdminContext';
 import { compressImageFile, getTodayDateInput } from '@/components/admin/imageUtils';
+import { CheckmarkDraw } from '@/components/motion/CheckmarkDraw';
+import { FadeContent } from '@/components/motion/FadeContent';
+import { fireCampusConfetti } from '@/components/motion/confetti';
+
+const emptySubscribe = () => () => {};
 
 interface DemoPreset {
   presetKey: string;
@@ -78,9 +82,98 @@ export default function AdminPostItemPage() {
   const [tags, setTags] = useState<string[]>([]);
   const [tagDraft, setTagDraft] = useState('');
   const [foundLocation, setFoundLocation] = useState('Main Office');
-  const [foundDate, setFoundDate] = useState<string>(getTodayDateInput);
+  const defaultTodayDate = useSyncExternalStore(
+    emptySubscribe,
+    getTodayDateInput,
+    () => ''
+  );
+  const [customFoundDate, setCustomFoundDate] = useState<string | null>(null);
+  const foundDate = customFoundDate ?? defaultTodayDate;
   const [mode, setMode] = useState<ItemMode>('claimable');
   const [highValue, setHighValue] = useState(false);
+
+  const [streamingAi, setStreamingAi] = useState(false);
+  const streamCancelRef = useRef<number>(0);
+
+  useEffect(() => {
+    return () => {
+      streamCancelRef.current += 1;
+    };
+  }, []);
+
+  const cancelAiStream = () => {
+    streamCancelRef.current += 1;
+    setStreamingAi(false);
+  };
+
+  /** Smoothly types out AI suggestions so auto-fill feels alive without slowing staff down. */
+  async function streamAnalysisIntoForm(analysis: AIAnalysisResult) {
+    const runId = ++streamCancelRef.current;
+    const isCancelled = () => streamCancelRef.current !== runId;
+
+    const reduced =
+      typeof window !== 'undefined' &&
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+
+    setCategory(analysis.category || 'other');
+    setHighValue(Boolean(analysis.suggestedHighValue));
+    setPrivacyWarning(analysis.privacyWarning ?? null);
+    setAiGenerated(true);
+
+    const nextTitle = analysis.title || '';
+    const nextDesc = analysis.description || '';
+    const nextMarks = analysis.distinctiveMarks || '';
+    const nextTags = Array.isArray(analysis.tags) ? analysis.tags : [];
+
+    if (reduced) {
+      setTitle(nextTitle);
+      setDescription(nextDesc);
+      setDistinctiveMarks(nextMarks);
+      setTags(nextTags);
+      setStreamingAi(false);
+      setAiNotice('Draft filled in. Review the details below and tap Publish item.');
+      return;
+    }
+
+    setStreamingAi(true);
+    setAiNotice('Drafting details…');
+    setTitle('');
+    setDescription('');
+    setDistinctiveMarks('');
+    setTags([]);
+
+    const typeField = async (
+      fullText: string,
+      setter: (val: string) => void,
+      stepChars: number,
+      intervalMs: number
+    ) => {
+      if (!fullText) return;
+      for (let i = stepChars; i < fullText.length + stepChars; i += stepChars) {
+        if (isCancelled()) return;
+        setter(fullText.slice(0, Math.min(i, fullText.length)));
+        await new Promise((r) => window.setTimeout(r, intervalMs));
+      }
+    };
+
+    await typeField(nextTitle, setTitle, 2, 22);
+    if (isCancelled()) return;
+    await typeField(nextDesc, setDescription, 3, 18);
+    if (isCancelled()) return;
+    await typeField(nextMarks, setDistinctiveMarks, 3, 18);
+    if (isCancelled()) return;
+
+    for (let i = 0; i < nextTags.length; i += 1) {
+      if (isCancelled()) return;
+      setTags((prev) => (prev.includes(nextTags[i]) ? prev : [...prev, nextTags[i]]));
+      await new Promise((r) => window.setTimeout(r, 75));
+    }
+
+    if (!isCancelled()) {
+      setStreamingAi(false);
+      setAiNotice('Draft typed in. Review the details below and tap Publish item.');
+    }
+  }
 
   const [submitted, setSubmitted] = useState(false);
   const [publishing, setPublishing] = useState(false);
@@ -91,6 +184,7 @@ export default function AdminPostItemPage() {
   const locationInvalid = submitted && foundLocation.trim().length < 2;
 
   function selectDemoPreset(preset: DemoPreset) {
+    cancelAiStream();
     setPhotoUrl(preset.photoUrl);
     setPresetKey(preset.presetKey);
     setUploadedDataUrl(undefined);
@@ -103,6 +197,7 @@ export default function AdminPostItemPage() {
 
   async function handleFileSelected(file: File | undefined) {
     if (!file) return;
+    cancelAiStream();
     setError(null);
     setCompressing(true);
     try {
@@ -144,15 +239,7 @@ export default function AdminPostItemPage() {
         return;
       }
       const analysis = data.analysis as AIAnalysisResult;
-      setTitle(analysis.title || '');
-      setDescription(analysis.description || '');
-      setDistinctiveMarks(analysis.distinctiveMarks || '');
-      setCategory(analysis.category || 'other');
-      setTags(Array.isArray(analysis.tags) ? analysis.tags : []);
-      setHighValue(Boolean(analysis.suggestedHighValue));
-      setPrivacyWarning(analysis.privacyWarning ?? null);
-      setAiGenerated(true);
-      setAiNotice('Draft filled in. Review the details below and tap Publish item.');
+      void streamAnalysisIntoForm(analysis);
     } catch {
       setError('Could not reach the server to auto-fill details.');
     } finally {
@@ -181,6 +268,7 @@ export default function AdminPostItemPage() {
   }
 
   function resetForm() {
+    cancelAiStream();
     setPublishedItem(null);
     setTitle('');
     setDescription('');
@@ -195,7 +283,7 @@ export default function AdminPostItemPage() {
     setMode('claimable');
     setCategory('water_bottles');
     setFoundLocation('Main Office');
-    setFoundDate(getTodayDateInput());
+    setCustomFoundDate(null);
     setSubmitted(false);
     setError(null);
     selectDemoPreset(DEMO_PRESETS[0]);
@@ -238,6 +326,7 @@ export default function AdminPostItemPage() {
         return;
       }
       setPublishedItem(data.item as LostItem);
+      fireCampusConfetti();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch {
       setError('Network error while publishing item. Please try again.');
@@ -250,13 +339,13 @@ export default function AdminPostItemPage() {
 
   if (publishedItem) {
     return (
-      <div className="max-w-xl mx-auto">
+      <FadeContent durationMs={380} className="max-w-xl mx-auto">
         <div
           role="status"
           className="card-elevated rounded-xl p-6 sm:p-8 text-center space-y-5"
         >
           <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[var(--accent-soft)] text-[var(--accent)]">
-            <CheckCircle2 className="h-6 w-6" aria-hidden="true" />
+            <CheckmarkDraw className="h-7 w-7" />
           </div>
           <div>
             <h1 className="text-2xl font-semibold tracking-tight text-[var(--ink-primary)]">
@@ -299,12 +388,12 @@ export default function AdminPostItemPage() {
             </Link>
           </div>
         </div>
-      </div>
+      </FadeContent>
     );
   }
 
   return (
-    <div className="max-w-3xl space-y-6">
+    <div className="mx-auto max-w-3xl space-y-6">
       <header>
         <h1 className="text-2xl font-semibold tracking-tight text-[var(--ink-primary)]">
           Post found item
@@ -459,12 +548,18 @@ export default function AdminPostItemPage() {
             <div className="flex flex-wrap items-center gap-3">
               <button
                 type="button"
-                disabled={analyzing || compressing}
+                disabled={analyzing || compressing || streamingAi}
                 onClick={() => void handleAnalyze()}
-                className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-[var(--accent-soft)] border border-[var(--accent)]/25 px-5 text-sm font-semibold text-[var(--accent)] hover:bg-[var(--accent)] hover:text-white transition-colors cursor-pointer disabled:opacity-60"
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-[var(--accent-soft)] border border-[var(--accent)]/25 px-5 text-sm font-semibold text-[var(--accent)] hover:bg-[var(--accent)] hover:text-white active:scale-[0.98] transition-all cursor-pointer disabled:opacity-60"
               >
                 <Sparkles className="h-4 w-4" aria-hidden="true" />
-                <span>{analyzing ? 'Analyzing photo…' : 'Auto-fill with AI'}</span>
+                <span>
+                  {analyzing
+                    ? 'Analyzing photo…'
+                    : streamingAi
+                      ? 'Typing suggestions…'
+                      : 'Auto-fill with AI'}
+                </span>
               </button>
               {aiNotice && (
                 <p className="text-[13px] text-[var(--ink-secondary)]">{aiNotice}</p>
@@ -492,7 +587,10 @@ export default function AdminPostItemPage() {
                 type="text"
                 required
                 value={title}
-                onChange={(e) => setTitle(e.target.value)}
+                onChange={(e) => {
+                  if (streamingAi) cancelAiStream();
+                  setTitle(e.target.value);
+                }}
                 data-invalid={titleInvalid ? 'true' : undefined}
                 placeholder="Blue Insulated Water Bottle"
                 className="field-input w-full min-h-[44px] rounded-lg border hairline-border bg-[var(--bg-surface)] px-3.5 text-sm text-[var(--ink-primary)] placeholder:text-[var(--ink-secondary)]/60"
@@ -534,7 +632,7 @@ export default function AdminPostItemPage() {
                 id="post-date"
                 type="date"
                 value={foundDate}
-                onChange={(e) => setFoundDate(e.target.value)}
+                onChange={(e) => setCustomFoundDate(e.target.value)}
                 className="field-input tabular-nums w-full min-h-[44px] rounded-lg border hairline-border bg-[var(--bg-surface)] px-3 text-sm text-[var(--ink-primary)]"
               />
             </div>
@@ -572,7 +670,10 @@ export default function AdminPostItemPage() {
                 id="post-description"
                 rows={2}
                 value={description}
-                onChange={(e) => setDescription(e.target.value)}
+                onChange={(e) => {
+                  if (streamingAi) cancelAiStream();
+                  setDescription(e.target.value);
+                }}
                 placeholder="Color, size, or general condition"
                 className="field-input w-full rounded-lg border hairline-border bg-[var(--bg-surface)] px-3.5 py-2.5 text-sm text-[var(--ink-primary)] placeholder:text-[var(--ink-secondary)]/60"
               />
@@ -592,7 +693,10 @@ export default function AdminPostItemPage() {
                 id="post-marks"
                 rows={2}
                 value={distinctiveMarks}
-                onChange={(e) => setDistinctiveMarks(e.target.value)}
+                onChange={(e) => {
+                  if (streamingAi) cancelAiStream();
+                  setDistinctiveMarks(e.target.value);
+                }}
                 placeholder="Handwritten name, sticker, or small scratch"
                 className="field-input w-full rounded-lg border hairline-border bg-[var(--bg-surface)] px-3.5 py-2.5 text-sm text-[var(--ink-primary)] placeholder:text-[var(--ink-secondary)]/60"
               />
@@ -631,7 +735,7 @@ export default function AdminPostItemPage() {
                   {tags.map((tag) => (
                     <span
                       key={tag}
-                      className="inline-flex items-center gap-1 rounded-full bg-[var(--bg-muted)] px-3 py-1 text-[13px] text-[var(--ink-primary)]"
+                      className="fade-content inline-flex items-center gap-1 rounded-full bg-[var(--bg-muted)] px-3 py-1 text-[13px] text-[var(--ink-primary)]"
                     >
                       <span>{tag}</span>
                       <button

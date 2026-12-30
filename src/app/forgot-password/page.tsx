@@ -2,7 +2,9 @@
 
 import { useEffect, useState, type FormEvent } from 'react';
 import Link from 'next/link';
-import { ArrowLeft, CheckCircle2 } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
+import { CheckmarkDraw } from '@/components/motion/CheckmarkDraw';
+import { FadeContent } from '@/components/motion/FadeContent';
 import { BrandMark } from '@/components/shared/SiteHeader';
 
 export default function ForgotPasswordPage() {
@@ -81,11 +83,11 @@ export default function ForgotPasswordPage() {
       </header>
 
       <main className="flex-1 flex items-start justify-center px-5 pt-4 pb-16 sm:pt-12">
-        <div className="card-elevated w-full max-w-[440px] rounded-xl p-6 sm:p-8">
+        <FadeContent durationMs={380} className="card-elevated w-full max-w-[440px] rounded-xl p-6 sm:p-8">
           {sentMessage ? (
             <div className="space-y-4">
-              <div className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-[var(--accent-soft)] text-[var(--accent)]">
-                <CheckCircle2 className="h-6 w-6" aria-hidden="true" />
+              <div className="inline-flex h-12 w-12 items-center justify-center rounded-full bg-[var(--accent-soft)] text-[var(--accent)]">
+                <CheckmarkDraw className="h-7 w-7" />
               </div>
               <h1 className="text-2xl font-semibold tracking-tight text-[var(--ink-primary)]">
                 Check your inbox
@@ -146,7 +148,7 @@ export default function ForgotPasswordPage() {
                 </div>
               )}
 
-              <form onSubmit={handleSubmit} noValidate className="mt-6 space-y-4">
+              <form onSubmit={handleSubmit} noValidate suppressHydrationWarning className="mt-6 space-y-4">
                 <div>
                   <label
                     htmlFor="reset-email"
@@ -167,6 +169,7 @@ export default function ForgotPasswordPage() {
                     onBlur={() => setTouched(true)}
                     data-invalid={emailInvalid ? 'true' : undefined}
                     placeholder="office@fallon.dublinusd.demo"
+                    suppressHydrationWarning
                     className="field-input w-full min-h-[44px] rounded-lg border hairline-border bg-[var(--bg-surface)] px-3.5 text-sm text-[var(--ink-primary)] placeholder:text-[var(--ink-secondary)]/60"
                   />
                   {emailInvalid && (
@@ -177,14 +180,15 @@ export default function ForgotPasswordPage() {
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="w-full min-h-[44px] rounded-lg bg-[var(--accent)] px-4 text-sm font-semibold text-white hover:bg-[var(--accent-hover)] transition-colors cursor-pointer disabled:opacity-60"
+                  suppressHydrationWarning
+                  className="w-full min-h-[44px] rounded-lg bg-[var(--accent)] px-4 text-sm font-semibold text-white hover:bg-[var(--accent-hover)] active:scale-[0.99] transition-all cursor-pointer disabled:opacity-60"
                 >
                   {submitting ? 'Sending…' : 'Send reset link'}
                 </button>
               </form>
             </>
           )}
-        </div>
+        </FadeContent>
       </main>
     </div>
   );

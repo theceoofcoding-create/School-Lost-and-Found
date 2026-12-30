@@ -4,12 +4,24 @@ import {
   AlertCircle,
   Check,
   Clock,
+  LayoutGrid,
   MapPin,
+  Rows3,
   Search,
   X,
 } from 'lucide-react';
 import { useSearchParams } from 'next/navigation';
-import { Suspense, useEffect, useId, useRef, useState } from 'react';
+import {
+  Suspense,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from 'react';
+import { AnimatedList } from '@/components/motion/AnimatedList';
+import { BlurText } from '@/components/motion/BlurText';
+import { FadeContent } from '@/components/motion/FadeContent';
 import { RequestSchoolModal } from '@/components/shared/RequestSchoolModal';
 import {
   ITEM_CATEGORY_LABELS,
@@ -20,6 +32,43 @@ import {
 import { ItemCard } from './ItemCard';
 
 const SCHOOL_STORAGE_KEY = 'lf_selected_school_id';
+const DENSITY_STORAGE_KEY = 'lf_grid_density';
+const densityListeners = new Set<() => void>();
+
+function subscribeDensity(callback: () => void) {
+  densityListeners.add(callback);
+  const onStorage = (e: StorageEvent) => {
+    if (e.key === DENSITY_STORAGE_KEY) callback();
+  };
+  window.addEventListener('storage', onStorage);
+  return () => {
+    densityListeners.delete(callback);
+    window.removeEventListener('storage', onStorage);
+  };
+}
+
+function getDensitySnapshot(): 'comfortable' | 'compact' {
+  try {
+    return window.localStorage.getItem(DENSITY_STORAGE_KEY) === 'compact'
+      ? 'compact'
+      : 'comfortable';
+  } catch {
+    return 'comfortable';
+  }
+}
+
+function getDensityServerSnapshot(): 'comfortable' | 'compact' {
+  return 'comfortable';
+}
+
+function setStoredDensity(value: 'comfortable' | 'compact') {
+  try {
+    window.localStorage.setItem(DENSITY_STORAGE_KEY, value);
+  } catch {
+    // Ignore storage write errors.
+  }
+  for (const listener of densityListeners) listener();
+}
 
 const CATEGORY_ORDER: Array<'all' | ItemCategory> = [
   'all',
@@ -31,6 +80,63 @@ const CATEGORY_ORDER: Array<'all' | ItemCategory> = [
   'accessories',
   'other',
 ];
+
+const SEARCH_EXAMPLES = [
+  'blue water bottle with the name Joe',
+  'single white wireless earbud',
+  'navy zip-up hoodie near quad bench',
+  'black eyeglasses in cafeteria',
+  'silver house keys on green lanyard',
+];
+
+/** Smoothly types out example lost-item searches when the input is idle. */
+function useTypedPlaceholder(active: boolean): string {
+  const [text, setText] = useState(SEARCH_EXAMPLES[0]);
+
+  useEffect(() => {
+    if (!active) return;
+    if (
+      typeof window !== 'undefined' &&
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+    ) {
+      return;
+    }
+
+    let exampleIdx = 0;
+    let charIdx = 0;
+    let deleting = false;
+    let timer = 0;
+
+    const tick = () => {
+      const target = SEARCH_EXAMPLES[exampleIdx];
+      if (!deleting) {
+        charIdx += 1;
+        setText(target.slice(0, charIdx));
+        if (charIdx >= target.length) {
+          deleting = true;
+          timer = window.setTimeout(tick, 1800);
+          return;
+        }
+        timer = window.setTimeout(tick, 38);
+      } else {
+        charIdx -= 1;
+        setText(target.slice(0, charIdx));
+        if (charIdx <= 0) {
+          deleting = false;
+          exampleIdx = (exampleIdx + 1) % SEARCH_EXAMPLES.length;
+          timer = window.setTimeout(tick, 280);
+          return;
+        }
+        timer = window.setTimeout(tick, 20);
+      }
+    };
+
+    timer = window.setTimeout(tick, 900);
+    return () => window.clearTimeout(timer);
+  }, [active]);
+
+  return text ? `Describe it — e.g. ${text}` : 'Describe your lost item…';
+}
 
 function ItemGridSkeleton() {
   return (
@@ -196,7 +302,11 @@ function DirectoryContent() {
 
   const [category, setCategory] = useState<'all' | ItemCategory>('all');
   const [searchInput, setSearchInput] = useState('');
+  const [searchFocused, setSearchFocused] = useState(false);
   const [debouncedQuery, setDebouncedQuery] = useState('');
+  const typedPlaceholder = useTypedPlaceholder(
+    Boolean(selectedSchoolId) && !searchInput && !searchFocused
+  );
 
   const [items, setItems] = useState<PublicLostItem[]>([]);
   const [total, setTotal] = useState(0);
@@ -212,6 +322,12 @@ function DirectoryContent() {
 
   const requestModalOpen =
     requestModalOverride ?? searchParams.get('request-school') === '1';
+
+  const density = useSyncExternalStore(
+    subscribeDensity,
+    getDensitySnapshot,
+    getDensityServerSnapshot
+  );
 
   // Fetch schools list once on mount (or on retry).
   useEffect(() => {
@@ -364,22 +480,33 @@ function DirectoryContent() {
     schools.find((s) => s.id === selectedSchoolId) ?? null;
 
   const hasActiveFilters = category !== 'all' || debouncedQuery.length > 0;
+  const isCenteredView = !selectedSchool;
+  const gridColsClass =
+    density === 'compact'
+      ? 'grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4'
+      : 'grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3';
 
   return (
     <main className="mx-auto min-h-[calc(100vh-12rem)] max-w-[1160px] px-4 pt-8 pb-8 sm:px-6 sm:pt-12">
-      {/* Calm editorial hero: 17 words total */}
-      <section className="max-w-2xl">
+      {/* Calm editorial hero: 16 words total, centered cleanly during school selection */}
+      <section
+        className={`transition-all duration-300 ${
+          isCenteredView ? 'mx-auto max-w-2xl text-center' : 'max-w-2xl'
+        }`}
+      >
         <h1 className="text-3xl font-semibold tracking-tight text-[var(--ink-primary)] sm:text-4xl">
-          Find what you lost at school.
+          <BlurText text="Find what you lost at school." />
         </h1>
-        <p className="mt-3 text-base leading-relaxed text-[var(--ink-secondary)]">
-          Search items turned in to your school office. No account needed.
-        </p>
+        <FadeContent delayMs={180} durationMs={420}>
+          <p className="mt-3 text-base leading-relaxed text-[var(--ink-secondary)]">
+            Search items turned in to your school office. No account needed.
+          </p>
+        </FadeContent>
       </section>
 
       {/* Initial loading state before schools resolve */}
       {schoolsLoading && !schoolReady ? (
-        <section className="mt-10 max-w-2xl">
+        <section className="mx-auto mt-10 max-w-2xl">
           <div className="card-elevated rounded-xl p-6">
             <div className="skeleton-shimmer h-6 w-48 rounded" />
             <div className="mt-5 space-y-3">
@@ -390,7 +517,7 @@ function DirectoryContent() {
           </div>
         </section>
       ) : schoolsError ? (
-        <section className="mt-10 max-w-xl">
+        <section className="mx-auto mt-10 max-w-xl">
           <div
             role="alert"
             className="card-elevated rounded-xl border-[var(--danger)]/25 p-6"
@@ -410,7 +537,7 @@ function DirectoryContent() {
                 <button
                   type="button"
                   onClick={retryLoadSchools}
-                  className="mt-4 inline-flex min-h-[44px] items-center justify-center rounded-lg bg-[var(--accent)] px-4 text-sm font-semibold text-white transition-colors hover:bg-[var(--accent-hover)]"
+                  className="mt-4 inline-flex min-h-[44px] items-center justify-center rounded-lg bg-[var(--accent)] px-4 text-sm font-semibold text-white transition-all hover:bg-[var(--accent-hover)] active:scale-[0.99]"
                 >
                   Try again
                 </button>
@@ -419,22 +546,26 @@ function DirectoryContent() {
           </div>
         </section>
       ) : !selectedSchool ? (
-        /* School Picker state */
-        <section className="mt-10 max-w-2xl" aria-label="Select your school">
-          <div className="card-elevated overflow-hidden rounded-xl">
-            <div className="border-b border-[var(--border-hairline)] px-5 py-4 sm:px-6">
-              <h2 className="text-lg font-semibold text-[var(--ink-primary)]">
-                Select your school
-              </h2>
-            </div>
+        /* Centered School Picker state with AnimatedList */
+        <FadeContent delayMs={120} durationMs={400} className="mx-auto mt-10 max-w-2xl">
+          <section aria-label="Select your school">
+            <div className="card-elevated overflow-hidden rounded-xl">
+              <div className="border-b border-[var(--border-hairline)] px-5 py-4 sm:px-6">
+                <h2 className="text-lg font-semibold text-[var(--ink-primary)]">
+                  Select your school
+                </h2>
+              </div>
 
-            <ul className="divide-y divide-[var(--border-hairline)]">
-              {schools.map((school) => (
-                <li key={school.id}>
+              <AnimatedList
+                items={schools}
+                getKey={(s) => s.id}
+                staggerMs={45}
+                className="divide-y divide-[var(--border-hairline)]"
+                renderItem={(school) => (
                   <button
                     type="button"
                     onClick={() => selectSchool(school)}
-                    className="flex min-h-[68px] w-full flex-col gap-1 px-5 py-4 text-left transition-colors hover:bg-[var(--bg-muted)] sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:px-6"
+                    className="group flex min-h-[68px] w-full flex-col gap-1 px-5 py-4 text-left transition-all duration-150 hover:bg-[var(--bg-muted)] hover:pl-6 focus-visible:bg-[var(--accent-soft)] focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--accent)] active:scale-[0.998] sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:px-6 sm:hover:pl-7 cursor-pointer"
                   >
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
@@ -455,21 +586,21 @@ function DirectoryContent() {
                       {school.officeHours}
                     </span>
                   </button>
-                </li>
-              ))}
-            </ul>
+                )}
+              />
 
-            <div className="border-t border-[var(--border-hairline)] bg-[var(--bg-ground)] px-5 py-3.5 sm:px-6">
-              <button
-                type="button"
-                onClick={() => setRequestModalOverride(true)}
-                className="inline-flex min-h-[44px] items-center text-sm font-normal text-[var(--ink-secondary)] underline underline-offset-4 transition-colors hover:text-[var(--ink-primary)]"
-              >
-                Don&apos;t see your school? Request it
-              </button>
+              <div className="border-t border-[var(--border-hairline)] bg-[var(--bg-ground)] px-5 py-3.5 sm:px-6 text-center sm:text-left">
+                <button
+                  type="button"
+                  onClick={() => setRequestModalOverride(true)}
+                  className="inline-flex min-h-[44px] items-center text-sm font-normal text-[var(--ink-secondary)] underline underline-offset-4 transition-colors hover:text-[var(--ink-primary)] cursor-pointer"
+                >
+                  Don&apos;t see your school? Request it
+                </button>
+              </div>
             </div>
-          </div>
-        </section>
+          </section>
+        </FadeContent>
       ) : (
         /* Active School Feed state */
         <div className="mt-8 space-y-6">
@@ -526,7 +657,10 @@ function DirectoryContent() {
                 type="search"
                 value={searchInput}
                 onChange={(e) => setSearchInput(e.target.value)}
-                placeholder="Describe it — e.g. blue water bottle with the name Joe"
+                onFocus={() => setSearchFocused(true)}
+                onBlur={() => setSearchFocused(false)}
+                placeholder={typedPlaceholder}
+                suppressHydrationWarning
                 className="min-h-[52px] w-full rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] py-3 pr-12 pl-12 text-base text-[var(--ink-primary)] placeholder:text-[var(--ink-secondary)]/85 transition-colors focus:border-[var(--accent)] focus:outline-none [&::-webkit-search-cancel-button]:hidden"
               />
               {searchInput && (
@@ -626,12 +760,58 @@ function DirectoryContent() {
             </section>
           ) : (
             <section aria-label="Lost items" className="space-y-4">
-              <p className="text-sm text-[var(--ink-secondary)] tabular-nums">
-                {total} {total === 1 ? 'item' : 'items'}
-              </p>
-              <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-                {items.map((item) => (
-                  <ItemCard key={item.id} item={item} />
+              <div className="flex items-center justify-between gap-3">
+                <p className="text-sm text-[var(--ink-secondary)] tabular-nums">
+                  {total} {total === 1 ? 'item' : 'items'}
+                </p>
+
+                {/* Adjustable grid density toggle (desktop) */}
+                <div
+                  role="group"
+                  aria-label="Grid layout density"
+                  className="hidden lg:inline-flex items-center rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-0.5"
+                >
+                  <button
+                    type="button"
+                    aria-pressed={density === 'comfortable'}
+                    onClick={() => setStoredDensity('comfortable')}
+                    title="Comfortable 3-column grid"
+                    className={`inline-flex min-h-[32px] items-center gap-1.5 rounded-md px-2.5 text-xs font-semibold transition-all cursor-pointer ${
+                      density === 'comfortable'
+                        ? 'bg-[var(--accent-soft)] text-[var(--accent)]'
+                        : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
+                    }`}
+                  >
+                    <Rows3 className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>Standard</span>
+                  </button>
+                  <button
+                    type="button"
+                    aria-pressed={density === 'compact'}
+                    onClick={() => setStoredDensity('compact')}
+                    title="Compact 4-column grid"
+                    className={`inline-flex min-h-[32px] items-center gap-1.5 rounded-md px-2.5 text-xs font-semibold transition-all cursor-pointer ${
+                      density === 'compact'
+                        ? 'bg-[var(--accent-soft)] text-[var(--accent)]'
+                        : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
+                    }`}
+                  >
+                    <LayoutGrid className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>Compact</span>
+                  </button>
+                </div>
+              </div>
+
+              <div className={`grid ${gridColsClass} transition-all duration-200`}>
+                {items.map((item, idx) => (
+                  <FadeContent
+                    key={`${activeItemsKey}-${item.id}`}
+                    delayMs={Math.min(idx * 40, 280)}
+                    durationMs={340}
+                    className="h-full"
+                  >
+                    <ItemCard item={item} />
+                  </FadeContent>
                 ))}
               </div>
             </section>
@@ -661,7 +841,7 @@ export function DirectoryClient() {
     <Suspense
       fallback={
         <main className="mx-auto min-h-[calc(100vh-12rem)] max-w-[1160px] px-4 pt-8 pb-8 sm:px-6 sm:pt-12">
-          <div className="max-w-2xl">
+          <div className="mx-auto max-w-2xl text-center">
             <h1 className="text-3xl font-semibold tracking-tight text-[var(--ink-primary)] sm:text-4xl">
               Find what you lost at school.
             </h1>
@@ -669,7 +849,7 @@ export function DirectoryClient() {
               Search items turned in to your school office. No account needed.
             </p>
           </div>
-          <div className="mt-10 max-w-2xl">
+          <div className="mx-auto mt-10 max-w-2xl">
             <div className="skeleton-shimmer h-64 w-full rounded-xl" />
           </div>
         </main>

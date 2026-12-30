@@ -4,6 +4,8 @@ import { useEffect, useState, type FormEvent } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { ArrowLeft, ArrowRight, Eye, EyeOff } from 'lucide-react';
+import { FadeContent } from '@/components/motion/FadeContent';
+import { SpotlightCard } from '@/components/motion/SpotlightCard';
 import { BrandMark } from '@/components/shared/SiteHeader';
 import type { School } from '@/types/domain';
 
@@ -136,7 +138,7 @@ export default function LoginPage() {
       </header>
 
       <main className="flex-1 flex items-start justify-center px-5 pt-4 pb-16 sm:pt-10">
-        <div className="w-full max-w-[440px] space-y-5">
+        <FadeContent durationMs={380} className="w-full max-w-[440px] space-y-5">
           <div className="card-elevated rounded-xl p-6 sm:p-8">
             <h1 className="text-2xl font-semibold tracking-tight text-[var(--ink-primary)]">
               Office staff sign in
@@ -154,7 +156,7 @@ export default function LoginPage() {
               </div>
             )}
 
-            <form onSubmit={handleLogin} noValidate className="mt-6 space-y-4">
+            <form onSubmit={handleLogin} noValidate suppressHydrationWarning className="mt-6 space-y-4">
               <div>
                 <label
                   htmlFor="login-email"
@@ -175,6 +177,7 @@ export default function LoginPage() {
                   onBlur={() => setTouched((prev) => ({ ...prev, email: true }))}
                   data-invalid={emailInvalid ? 'true' : undefined}
                   placeholder="office@fallon.dublinusd.demo"
+                  suppressHydrationWarning
                   className="field-input w-full min-h-[44px] rounded-lg border hairline-border bg-[var(--bg-surface)] px-3.5 text-sm text-[var(--ink-primary)] placeholder:text-[var(--ink-secondary)]/60"
                 />
                 {emailInvalid && (
@@ -207,6 +210,7 @@ export default function LoginPage() {
                     onChange={(e) => setPassword(e.target.value)}
                     onBlur={() => setTouched((prev) => ({ ...prev, password: true }))}
                     data-invalid={passwordInvalid ? 'true' : undefined}
+                    suppressHydrationWarning
                     className="field-input w-full min-h-[44px] rounded-lg border hairline-border bg-[var(--bg-surface)] pl-3.5 pr-12 text-sm text-[var(--ink-primary)]"
                   />
                   <button
@@ -242,7 +246,8 @@ export default function LoginPage() {
               <button
                 type="submit"
                 disabled={submitting || demoLoading}
-                className="w-full min-h-[44px] rounded-lg bg-[var(--accent)] px-4 text-sm font-semibold text-white hover:bg-[var(--accent-hover)] transition-colors cursor-pointer disabled:opacity-60"
+                suppressHydrationWarning
+                className="w-full min-h-[44px] rounded-lg bg-[var(--accent)] px-4 text-sm font-semibold text-white hover:bg-[var(--accent-hover)] active:scale-[0.99] transition-all cursor-pointer disabled:opacity-60"
               >
                 {submitting ? 'Signing in…' : 'Sign in'}
               </button>
@@ -260,69 +265,74 @@ export default function LoginPage() {
           </div>
 
           {/* Clearly separated one-click demo block */}
-          <section
-            aria-labelledby="demo-access-heading"
-            className="rounded-xl border hairline-border bg-[var(--bg-muted)] p-5 sm:p-6 space-y-4"
-          >
-            <div>
-              <h2
-                id="demo-access-heading"
-                className="text-sm font-semibold text-[var(--ink-primary)]"
-              >
-                Try the demo
-              </h2>
-              <p className="mt-1 text-[13px] text-[var(--ink-secondary)] leading-relaxed">
-                Explore the office dashboard with sample items and student claims. No password required.
-              </p>
-            </div>
-
-            <button
-              type="button"
-              disabled={demoLoading || submitting}
-              onClick={() => void handleDemoLogin('fallon-middle')}
-              className="flex w-full min-h-[44px] items-center justify-center gap-2 rounded-lg border border-[var(--accent)]/25 bg-[var(--bg-surface)] px-4 text-sm font-semibold text-[var(--accent)] hover:bg-[var(--accent-soft)] transition-colors cursor-pointer disabled:opacity-60"
+          <SpotlightCard className="rounded-xl border hairline-border bg-[var(--bg-muted)]">
+            <section
+              aria-labelledby="demo-access-heading"
+              className="relative z-20 p-5 sm:p-6 space-y-4"
             >
-              <span>
-                {demoLoading
-                  ? 'Opening demo…'
-                  : 'Demo Office Login — Fallon Middle School'}
-              </span>
-              <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
-            </button>
-
-            <div className="pt-1 border-t hairline-border">
-              <label
-                htmlFor="demo-school-select"
-                className="block text-[13px] text-[var(--ink-secondary)] mb-1.5"
-              >
-                Or open another Dublin school
-              </label>
-              <div className="flex gap-2">
-                <select
-                  id="demo-school-select"
-                  value={selectedSchoolId}
-                  onChange={(e) => setSelectedSchoolId(e.target.value)}
-                  className="field-input flex-1 min-w-0 min-h-[44px] rounded-lg border hairline-border bg-[var(--bg-surface)] px-3 text-sm text-[var(--ink-primary)]"
+              <div>
+                <h2
+                  id="demo-access-heading"
+                  className="text-sm font-semibold text-[var(--ink-primary)]"
                 >
-                  {schools.map((school) => (
-                    <option key={school.id} value={school.id}>
-                      {school.name}
-                    </option>
-                  ))}
-                </select>
-                <button
-                  type="button"
-                  disabled={demoLoading || submitting}
-                  onClick={() => void handleDemoLogin(selectedSchoolId)}
-                  aria-label={`Open demo for ${selectedSchoolName}`}
-                  className="min-h-[44px] shrink-0 rounded-lg border hairline-border bg-[var(--bg-surface)] px-4 text-sm font-semibold text-[var(--ink-primary)] hover:bg-[var(--bg-ground)] transition-colors cursor-pointer disabled:opacity-60"
-                >
-                  Open
-                </button>
+                  Try the demo
+                </h2>
+                <p className="mt-1 text-[13px] text-[var(--ink-secondary)] leading-relaxed">
+                  Explore the office dashboard with sample items and student claims. No password required.
+                </p>
               </div>
-            </div>
-          </section>
-        </div>
+
+              <button
+                type="button"
+                disabled={demoLoading || submitting}
+                suppressHydrationWarning
+                onClick={() => void handleDemoLogin('fallon-middle')}
+                className="flex w-full min-h-[44px] items-center justify-center gap-2 rounded-lg border border-[var(--accent)]/25 bg-[var(--bg-surface)] px-4 text-sm font-semibold text-[var(--accent)] hover:bg-[var(--accent-soft)] active:scale-[0.99] transition-all cursor-pointer disabled:opacity-60"
+              >
+                <span>
+                  {demoLoading
+                    ? 'Opening demo…'
+                    : 'Demo Office Login — Fallon Middle School'}
+                </span>
+                <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+              </button>
+
+              <div className="pt-1 border-t hairline-border">
+                <label
+                  htmlFor="demo-school-select"
+                  className="block text-[13px] text-[var(--ink-secondary)] mb-1.5"
+                >
+                  Or open another Dublin school
+                </label>
+                <div className="flex gap-2">
+                  <select
+                    id="demo-school-select"
+                    value={selectedSchoolId}
+                    suppressHydrationWarning
+                    onChange={(e) => setSelectedSchoolId(e.target.value)}
+                    className="field-input flex-1 min-w-0 min-h-[44px] rounded-lg border hairline-border bg-[var(--bg-surface)] px-3 text-sm text-[var(--ink-primary)]"
+                  >
+                    {schools.map((school) => (
+                      <option key={school.id} value={school.id}>
+                        {school.name}
+                      </option>
+                    ))}
+                  </select>
+                  <button
+                    type="button"
+                    disabled={demoLoading || submitting}
+                    suppressHydrationWarning
+                    onClick={() => void handleDemoLogin(selectedSchoolId)}
+                    aria-label={`Open demo for ${selectedSchoolName}`}
+                    className="min-h-[44px] shrink-0 rounded-lg border hairline-border bg-[var(--bg-surface)] px-4 text-sm font-semibold text-[var(--ink-primary)] hover:bg-[var(--bg-ground)] active:scale-[0.99] transition-all cursor-pointer disabled:opacity-60"
+                  >
+                    Open
+                  </button>
+                </div>
+              </div>
+            </section>
+          </SpotlightCard>
+        </FadeContent>
       </main>
     </div>
   );

@@ -11,6 +11,9 @@ import {
 } from 'lucide-react';
 import Link from 'next/link';
 import { FormEvent, useEffect, useId, useState } from 'react';
+import { CheckmarkDraw } from '@/components/motion/CheckmarkDraw';
+import { FadeContent } from '@/components/motion/FadeContent';
+import { fireCampusConfetti } from '@/components/motion/confetti';
 import {
   ITEM_CATEGORY_LABELS,
   type ClaimContactType,
@@ -194,6 +197,7 @@ export function ItemDetailClient({ itemId }: ItemDetailClientProps) {
 
       const data = (await res.json()) as { claim: ClaimConfirmation };
       setConfirmation(data.claim);
+      fireCampusConfetti();
     } catch (err) {
       setSubmitError(
         err instanceof Error
@@ -456,49 +460,48 @@ export function ItemDetailClient({ itemId }: ItemDetailClientProps) {
             </section>
           ) : confirmation ? (
             /* Peak-End confirmation state */
-            <section
-              aria-live="polite"
-              className="rounded-xl border border-[var(--accent)]/25 bg-[var(--accent-soft)] p-6"
-            >
-              <div className="flex items-start gap-3">
-                <CheckCircle2
-                  className="mt-0.5 h-6 w-6 shrink-0 text-[var(--accent)]"
-                  aria-hidden="true"
-                />
-                <div className="min-w-0 flex-1 space-y-4">
-                  <div>
-                    <h2 className="text-lg font-semibold text-[var(--ink-primary)]">
-                      Claim request sent
-                    </h2>
-                    <p className="mt-1 text-sm leading-relaxed text-[var(--ink-secondary)]">
-                      Show this code when you visit {officeLocation} during{' '}
-                      {officeHours}.
-                    </p>
-                  </div>
+            <FadeContent durationMs={380}>
+              <section
+                aria-live="polite"
+                className="rounded-xl border border-[var(--accent)]/25 bg-[var(--accent-soft)] p-6"
+              >
+                <div className="flex items-start gap-3">
+                  <CheckmarkDraw className="mt-0.5 h-7 w-7 shrink-0 text-[var(--accent)]" />
+                  <div className="min-w-0 flex-1 space-y-4">
+                    <div>
+                      <h2 className="text-lg font-semibold text-[var(--ink-primary)]">
+                        Claim request sent
+                      </h2>
+                      <p className="mt-1 text-sm leading-relaxed text-[var(--ink-secondary)]">
+                        Show this code when you visit {officeLocation} during{' '}
+                        {officeHours}.
+                      </p>
+                    </div>
 
-                  <div className="rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-4 py-3">
+                    <div className="rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-4 py-3">
+                      <p className="text-sm text-[var(--ink-secondary)]">
+                        Confirmation code
+                      </p>
+                      <p className="mt-0.5 text-3xl font-semibold tracking-wider text-[var(--ink-primary)] tabular-nums">
+                        {confirmation.confirmationCode}
+                      </p>
+                    </div>
+
                     <p className="text-sm text-[var(--ink-secondary)]">
-                      Confirmation code
+                      Your contact info is only visible to the school office and
+                      is deleted once picked up.
                     </p>
-                    <p className="mt-0.5 text-3xl font-semibold tracking-wider text-[var(--ink-primary)] tabular-nums">
-                      {confirmation.confirmationCode}
-                    </p>
+
+                    <Link
+                      href="/"
+                      className="inline-flex min-h-[44px] items-center justify-center rounded-lg bg-[var(--accent)] px-5 text-sm font-semibold text-white transition-all hover:bg-[var(--accent-hover)] active:scale-[0.99]"
+                    >
+                      Back to directory
+                    </Link>
                   </div>
-
-                  <p className="text-sm text-[var(--ink-secondary)]">
-                    Your contact info is only visible to the school office and
-                    is deleted once picked up.
-                  </p>
-
-                  <Link
-                    href="/"
-                    className="inline-flex min-h-[44px] items-center justify-center rounded-lg bg-[var(--accent)] px-5 text-sm font-semibold text-white transition-colors hover:bg-[var(--accent-hover)]"
-                  >
-                    Back to directory
-                  </Link>
                 </div>
-              </div>
-            </section>
+              </section>
+            </FadeContent>
           ) : (
             /* Zero-account claim form */
             <section className="card-elevated rounded-xl p-5 sm:p-6">
