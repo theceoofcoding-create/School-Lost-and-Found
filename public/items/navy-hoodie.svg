@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300" role="img" aria-label="Folded navy zip-up hoodie">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#F3F1EC"/>
+      <stop offset="100%" stop-color="#E9E5DC"/>
+    </linearGradient>
+    <linearGradient id="navy" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#283C5C"/>
+      <stop offset="60%" stop-color="#1D2C46"/>
+      <stop offset="100%" stop-color="#152035"/>
+    </linearGradient>
+    <radialGradient id="shadow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#161A1D" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#161A1D" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="400" height="300" fill="url(#bg)"/>
+  <ellipse cx="202" cy="242" rx="112" ry="16" fill="url(#shadow)"/>
+  <!-- Bottom folded layer -->
+  <path d="M98 184 Q96 226 116 232 L286 232 Q306 226 304 184 Z" fill="#131D30"/>
+  <!-- Ribbed hem hint -->
+  <rect x="108" y="216" width="186" height="14" rx="6" fill="#1A2840"/>
+  <g stroke="#293E60" stroke-width="1" stroke-opacity="0.5">
+    <line x1="126" y1="217" x2="126" y2="229"/>
+    <line x1="146" y1="217" x2="146" y2="229"/>
+    <line x1="166" y1="217" x2="166" y2="229"/>
+    <line x1="186" y1="217" x2="186" y2="229"/>
+    <line x1="214" y1="217" x2="214" y2="229"/>
+    <line x1="234" y1="217" x2="234" y2="229"/>
+    <line x1="254" y1="217" x2="254" y2="229"/>
+    <line x1="274" y1="217" x2="274" y2="229"/>
+  </g>
+  <!-- Main folded body -->
+  <rect x="102" y="102" width="198" height="118" rx="20" fill="url(#navy)"/>
+  <!-- Folded sleeves tucked across -->
+  <path d="M104 128 Q90 156 106 186 L138 182 Q132 152 138 124 Z" fill="#1B2A42"/>
+  <path d="M298 128 Q312 156 296 186 L264 182 Q270 152 264 124 Z" fill="#18253B"/>
+  <!-- Soft fabric crease highlights -->
+  <path d="M118 148 Q154 142 184 150" fill="none" stroke="#FFFFFF" stroke-opacity="0.07" stroke-width="5" stroke-linecap="round"/>
+  <path d="M218 152 Q252 146 282 154" fill="none" stroke="#FFFFFF" stroke-opacity="0.06" stroke-width="4" stroke-linecap="round"/>
+  <!-- Kangaroo split pockets -->
+  <path d="M150 176 L190 176 L190 210 L146 210 Q142 194 150 176 Z" fill="#162238" fill-opacity="0.55" stroke="#30486E" stroke-opacity="0.5" stroke-width="1"/>
+  <path d="M252 176 L212 176 L212 210 L256 210 Q260 194 252 176 Z" fill="#162238" fill-opacity="0.55" stroke="#30486E" stroke-opacity="0.5" stroke-width="1"/>
+  <!-- Center zipper -->
+  <line x1="201" y1="106" x2="201" y2="218" stroke="#9AA5B1" stroke-width="2.5" stroke-dasharray="3 2"/>
+  <rect x="197" y="114" width="8" height="12" rx="2" fill="#B8C2CC"/>
+  <rect x="199" y="117" width="4" height="5" rx="1" fill="#1D2C46"/>
+  <!-- Hood folded neatly on top -->
+  <path d="M140 106 Q142 58 201 58 Q260 58 262 106 Q234 126 201 122 Q168 126 140 106 Z" fill="#233655"/>
+  <path d="M156 102 Q162 72 201 72 Q240 72 246 102 Q226 116 201 114 Q176 116 156 102 Z" fill="#162238"/>
+  <!-- Drawstrings -->
+  <path d="M188 112 Q185 138 189 156" fill="none" stroke="#E5E1D8" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M214 112 Q217 136 212 152" fill="none" stroke="#E5E1D8" stroke-width="2.5" stroke-linecap="round"/>
+  <rect x="187.5" y="153" width="3" height="6" rx="1" fill="#C9CED3"/>
+  <rect x="210.5" y="149" width="3" height="6" rx="1" fill="#C9CED3"/>
+  <!-- Size tag inside hood -->
+  <rect x="193" y="84" width="16" height="9" rx="1.5" fill="#F1EFEA" fill-opacity="0.85"/>
+  <rect x="196" y="87" width="10" height="2" rx="1" fill="#1D2C46" fill-opacity="0.45"/>
+</svg>

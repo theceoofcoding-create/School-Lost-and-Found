@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300" role="img" aria-label="Pair of black and white soccer cleats">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#F3F1EC"/>
+      <stop offset="100%" stop-color="#E9E5DC"/>
+    </linearGradient>
+    <radialGradient id="shadow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#161A1D" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#161A1D" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="400" height="300" fill="url(#bg)"/>
+  <ellipse cx="204" cy="236" rx="134" ry="15" fill="url(#shadow)"/>
+  <!-- Back cleat (slightly offset) -->
+  <g transform="translate(152 106) scale(0.94)">
+    <!-- Studs -->
+    <g fill="#525A62">
+      <rect x="-52" y="72" width="10" height="10" rx="2"/>
+      <rect x="-24" y="72" width="10" height="10" rx="2"/>
+      <rect x="44" y="72" width="10" height="10" rx="2"/>
+      <rect x="74" y="72" width="10" height="10" rx="2"/>
+    </g>
+    <!-- Upper -->
+    <path d="M-64 16 Q-56 4 -42 12 L-16 28 Q2 2 22 4 L78 40 Q106 52 102 68 L-64 68 Z" fill="#2A2F35"/>
+    <!-- Sole -->
+    <rect x="-66" y="64" width="170" height="10" rx="4" fill="#ECEAE4"/>
+    <!-- White stripes -->
+    <path d="M-8 62 L14 26 L26 29 L4 62 Z" fill="#F8F7F4"/>
+    <path d="M16 62 L36 33 L46 37 L28 62 Z" fill="#F8F7F4"/>
+  </g>
+  <!-- Front cleat -->
+  <g transform="translate(216 142)">
+    <!-- Studs -->
+    <g fill="#3E444A">
+      <rect x="-62" y="72" width="11" height="11" rx="2"/>
+      <rect x="-32" y="72" width="11" height="11" rx="2"/>
+      <rect x="28" y="72" width="11" height="11" rx="2"/>
+      <rect x="56" y="72" width="11" height="11" rx="2"/>
+      <rect x="82" y="72" width="10" height="10" rx="2"/>
+    </g>
+    <!-- Upper -->
+    <path d="M-74 14 Q-64 0 -46 10 L-22 28 Q-6 -2 18 2 L84 40 Q114 52 108 68 L-74 68 Z" fill="#1C2024"/>
+    <!-- Collar opening -->
+    <path d="M-66 12 Q-46 28 -22 26 Q-18 18 -34 10 Z" fill="#373D45"/>
+    <!-- Sole -->
+    <rect x="-76" y="64" width="186" height="11" rx="4.5" fill="#F4F2ED" stroke="#C9C5BC" stroke-width="1"/>
+    <!-- White diagonal stripes -->
+    <path d="M-12 64 L10 24 L23 28 L1 64 Z" fill="#FFFFFF"/>
+    <path d="M14 64 L34 32 L45 36 L26 64 Z" fill="#FFFFFF"/>
+    <path d="M39 64 L56 40 L65 44 L49 64 Z" fill="#FFFFFF"/>
+    <!-- Laces -->
+    <g stroke="#E5E3DD" stroke-width="2.5" stroke-linecap="round">
+      <line x1="10" y1="10" x2="22" y2="18"/>
+      <line x1="22" y1="17" x2="34" y2="25"/>
+      <line x1="35" y1="24" x2="47" y2="32"/>
+    </g>
+  </g>
+</svg>

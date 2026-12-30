@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300" role="img" aria-label="Single white wireless earbud">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#F3F1EC"/>
+      <stop offset="100%" stop-color="#E6E2D8"/>
+    </linearGradient>
+    <linearGradient id="pearl" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="65%" stop-color="#F4F3EF"/>
+      <stop offset="100%" stop-color="#DFDDD6"/>
+    </linearGradient>
+    <radialGradient id="shadow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#161A1D" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#161A1D" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="400" height="300" fill="url(#bg)"/>
+  <ellipse cx="204" cy="236" rx="68" ry="12" fill="url(#shadow)"/>
+  <g transform="translate(200 144) rotate(-14)">
+    <!-- Stem -->
+    <rect x="-12" y="-12" width="24" height="98" rx="12" fill="url(#pearl)" stroke="#D6D3CB" stroke-width="1"/>
+    <!-- Metallic charging tip -->
+    <path d="M-11 72 C-11 84, 11 84, 11 72 L11 80 C11 90, -11 90, -11 80 Z" fill="#C9CED3"/>
+    <ellipse cx="0" cy="84" rx="10" ry="3.5" fill="#B1B7BD"/>
+    <!-- Head housing -->
+    <path d="M-38 -36 C-38 -70, 12 -82, 42 -58 C64 -40, 62 -4, 34 8 C12 18, -14 14, -26 -2 C-34 -12, -38 -22, -38 -36 Z" fill="url(#pearl)" stroke="#D6D3CB" stroke-width="1"/>
+    <!-- Soft specular highlight -->
+    <path d="M-22 -48 C-10 -66, 16 -66, 28 -54" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" stroke-opacity="0.9"/>
+    <!-- Speaker grill -->
+    <ellipse cx="32" cy="-32" rx="14" ry="19" transform="rotate(18 32 -32)" fill="#2F343A"/>
+    <ellipse cx="32" cy="-32" rx="10" ry="14" transform="rotate(18 32 -32)" fill="#1E2226"/>
+    <!-- Silicone ear tip collar -->
+    <path d="M24 -52 C44 -56, 62 -40, 56 -18 C50 -6, 36 -8, 28 -16 C40 -22, 44 -40, 24 -52 Z" fill="#FAF9F6" stroke="#DAD7CF" stroke-width="1"/>
+    <!-- Optical sensor window -->
+    <ellipse cx="-8" cy="-24" rx="6" ry="9" transform="rotate(-12 -8 -24)" fill="#2A2F35"/>
+    <!-- Tiny stem vent -->
+    <rect x="-4" y="24" width="8" height="3" rx="1.5" fill="#6F767D" fill-opacity="0.55"/>
+    <!-- Hairline highlight along stem -->
+    <line x1="-6" y1="0" x2="-6" y2="66" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" stroke-opacity="0.85"/>
+  </g>
+</svg>

@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300" role="img" aria-label="Muted blush insulated tumbler with straw">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#F3F1EC"/>
+      <stop offset="100%" stop-color="#E9E5DC"/>
+    </linearGradient>
+    <linearGradient id="blush" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#C9928F"/>
+      <stop offset="30%" stop-color="#DFAEA9"/>
+      <stop offset="65%" stop-color="#CF9A96"/>
+      <stop offset="100%" stop-color="#AE7875"/>
+    </linearGradient>
+    <radialGradient id="shadow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#161A1D" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#161A1D" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="400" height="300" fill="url(#bg)"/>
+  <ellipse cx="200" cy="256" rx="64" ry="11" fill="url(#shadow)"/>
+  <!-- Handle on right -->
+  <path d="M236 112 L262 112 Q278 112 278 132 L278 176 Q278 194 260 194 L232 194" fill="none" stroke="#C68E8B" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M236 112 L262 112 Q278 112 278 132 L278 176 Q278 194 260 194 L232 194" fill="none" stroke="#E8C2BE" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.5"/>
+  <!-- Straw -->
+  <rect x="195" y="28" width="10" height="58" rx="4" fill="#EAE6DE" stroke="#CBC5B9" stroke-width="1"/>
+  <!-- Lower tapered base -->
+  <path d="M164 176 L236 176 L228 242 Q227 252 216 252 L184 252 Q173 252 172 242 Z" fill="url(#blush)"/>
+  <!-- Upper wider body -->
+  <path d="M150 96 L250 96 L242 182 Q240 190 232 190 L168 190 Q160 190 158 182 Z" fill="url(#blush)"/>
+  <!-- Subtle highlight band -->
+  <path d="M166 102 L182 102 L179 246 L176 246 Z" fill="#FFFFFF" fill-opacity="0.22"/>
+  <!-- Lid rim -->
+  <rect x="148" y="80" width="104" height="16" rx="5" fill="#E3DDD5" stroke="#C4BDB3" stroke-width="1"/>
+  <rect x="152" y="74" width="96" height="8" rx="4" fill="#C9928F"/>
+  <!-- Minimalist collar ring -->
+  <rect x="150" y="94" width="100" height="5" fill="#D4D8DC"/>
+  <!-- Seam line between upper and lower -->
+  <line x1="162" y1="184" x2="238" y2="184" stroke="#9F6A67" stroke-width="1.2" stroke-opacity="0.45"/>
+</svg>

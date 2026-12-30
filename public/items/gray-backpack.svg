@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300" role="img" aria-label="Minimalist heather gray backpack">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#F3F1EC"/>
+      <stop offset="100%" stop-color="#E9E5DC"/>
+    </linearGradient>
+    <linearGradient id="heather" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#8B9198"/>
+      <stop offset="55%" stop-color="#767C83"/>
+      <stop offset="100%" stop-color="#5E646B"/>
+    </linearGradient>
+    <radialGradient id="shadow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#161A1D" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#161A1D" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="400" height="300" fill="url(#bg)"/>
+  <ellipse cx="200" cy="252" rx="92" ry="13" fill="url(#shadow)"/>
+  <!-- Top carry handle -->
+  <path d="M174 62 C174 36, 226 36, 226 62" fill="none" stroke="#363B41" stroke-width="10" stroke-linecap="round"/>
+  <!-- Side pockets -->
+  <rect x="116" y="168" width="22" height="62" rx="8" fill="#5D636A"/>
+  <rect x="262" y="168" width="22" height="62" rx="8" fill="#555B62"/>
+  <!-- Strap hints behind shoulders -->
+  <path d="M142 74 Q122 108 118 158" fill="none" stroke="#464C52" stroke-width="10" stroke-linecap="round"/>
+  <path d="M258 74 Q278 108 282 158" fill="none" stroke="#464C52" stroke-width="10" stroke-linecap="round"/>
+  <!-- Main pack silhouette -->
+  <path d="M126 112 C126 70, 156 56, 200 56 C244 56, 274 70, 274 112 L278 228 C278 242, 266 250, 252 250 L148 250 C134 250, 122 242, 122 228 Z" fill="url(#heather)"/>
+  <!-- Suede bottom reinforcement -->
+  <path d="M122 216 L278 216 L278 228 C278 242, 266 250, 252 250 L148 250 C134 250, 122 242, 122 228 Z" fill="#635144"/>
+  <!-- Top main zipper arc -->
+  <path d="M138 94 Q200 66 262 94" fill="none" stroke="#363B41" stroke-width="3.5" stroke-linecap="round"/>
+  <!-- Front zippered pocket -->
+  <rect x="148" y="146" width="104" height="66" rx="12" fill="#6D737A" stroke="#595F66" stroke-width="1"/>
+  <line x1="158" y1="164" x2="242" y2="164" stroke="#363B41" stroke-width="3" stroke-linecap="round"/>
+  <!-- Brown leather zipper pulls -->
+  <rect x="200" y="164" width="6" height="14" rx="2" fill="#8C6A4A"/>
+  <rect x="196" y="80" width="6" height="13" rx="2" fill="#8C6A4A"/>
+  <!-- Minimal stitched leather patch -->
+  <rect x="184" y="110" width="32" height="18" rx="3" fill="#8C6A4A" stroke="#6E5238" stroke-width="1"/>
+  <line x1="190" y1="119" x2="210" y2="119" stroke="#F1EFEA" stroke-opacity="0.6" stroke-width="1.5" stroke-linecap="round"/>
+</svg>

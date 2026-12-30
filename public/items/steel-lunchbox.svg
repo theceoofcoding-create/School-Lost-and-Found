@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300" role="img" aria-label="Brushed stainless steel bento lunchbox">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#F3F1EC"/>
+      <stop offset="100%" stop-color="#E9E5DC"/>
+    </linearGradient>
+    <linearGradient id="steelTop" x1="0" y1="0" x2="1" y2="0.6">
+      <stop offset="0%" stop-color="#E5E7EB"/>
+      <stop offset="40%" stop-color="#D1D5DB"/>
+      <stop offset="70%" stop-color="#ECEEF0"/>
+      <stop offset="100%" stop-color="#B9C0C7"/>
+    </linearGradient>
+    <linearGradient id="steelFront" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#A5ADB5"/>
+      <stop offset="35%" stop-color="#CBD1D6"/>
+      <stop offset="75%" stop-color="#9BA3AC"/>
+      <stop offset="100%" stop-color="#7F8891"/>
+    </linearGradient>
+    <radialGradient id="shadow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#161A1D" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#161A1D" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="400" height="300" fill="url(#bg)"/>
+  <ellipse cx="204" cy="224" rx="134" ry="18" fill="url(#shadow)"/>
+  <!-- Lower steel container -->
+  <path d="M84 142 L316 142 L312 204 Q310 220 292 220 L108 220 Q90 220 88 204 Z" fill="url(#steelFront)" stroke="#858E96" stroke-width="1"/>
+  <!-- Top rounded lid -->
+  <path d="M106 96 L294 96 Q312 96 318 114 L322 140 Q322 148 312 148 L88 148 Q78 148 78 140 L82 114 Q88 96 106 96 Z" fill="url(#steelTop)" stroke="#9DA5AD" stroke-width="1"/>
+  <!-- Subtle lid indentation -->
+  <path d="M114 106 L286 106 Q298 106 302 118 L303 128 L97 128 L98 118 Q102 106 114 106 Z" fill="#FFFFFF" fill-opacity="0.28"/>
+  <!-- Brushed metal lines -->
+  <g stroke="#FFFFFF" stroke-opacity="0.25" stroke-width="1">
+    <line x1="112" y1="116" x2="288" y2="116"/>
+    <line x1="94" y1="168" x2="306" y2="168"/>
+    <line x1="96" y1="186" x2="304" y2="186"/>
+  </g>
+  <!-- Silicone gasket rim -->
+  <rect x="81" y="144" width="238" height="7" rx="3" fill="#525A62"/>
+  <!-- Side steel latches -->
+  <rect x="68" y="138" width="14" height="46" rx="4" fill="#BFC5CC" stroke="#7A828A" stroke-width="1"/>
+  <rect x="71" y="150" width="8" height="22" rx="2" fill="#8D959E"/>
+  <rect x="318" y="138" width="14" height="46" rx="4" fill="#BFC5CC" stroke="#7A828A" stroke-width="1"/>
+  <rect x="321" y="150" width="8" height="22" rx="2" fill="#8D959E"/>
+  <!-- Front subtle latch clasp -->
+  <rect x="176" y="139" width="48" height="18" rx="4" fill="#D4D8DD" stroke="#7F8891" stroke-width="1"/>
+  <rect x="184" y="145" width="32" height="5" rx="2" fill="#858E96"/>
+  <!-- Base shadow band -->
+  <path d="M90 206 L310 206 L308 210 Q306 219 292 219 L108 219 Q94 219 92 210 Z" fill="#636B73" fill-opacity="0.35"/>
+</svg>

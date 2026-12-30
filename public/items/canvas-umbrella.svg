@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300" role="img" aria-label="Folded forest green compact umbrella">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#F3F1EC"/>
+      <stop offset="100%" stop-color="#E9E5DC"/>
+    </linearGradient>
+    <linearGradient id="canopy" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#297B58"/>
+      <stop offset="55%" stop-color="#1B6B4A"/>
+      <stop offset="100%" stop-color="#124A33"/>
+    </linearGradient>
+    <radialGradient id="shadow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#161A1D" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#161A1D" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="400" height="300" fill="url(#bg)"/>
+  <ellipse cx="204" cy="204" rx="140" ry="13" fill="url(#shadow)"/>
+  <g transform="translate(200 150) rotate(-14)">
+    <!-- Wrist cord loop -->
+    <path d="M-126 0 C-152 -22, -162 24, -126 8" fill="none" stroke="#363B41" stroke-width="4" stroke-linecap="round"/>
+    <!-- Wood/matte handle -->
+    <rect x="-126" y="-13" width="52" height="26" rx="10" fill="#7D5A3B" stroke="#5E4229" stroke-width="1"/>
+    <rect x="-120" y="-8" width="38" height="5" rx="2.5" fill="#A07752" fill-opacity="0.55"/>
+    <!-- Metal collar -->
+    <rect x="-78" y="-9" width="12" height="18" rx="2" fill="#B6BDC4"/>
+    <!-- Folded canvas body -->
+    <path d="M-66 -18 L112 -22 Q132 -22 132 0 Q132 22 112 22 L-66 18 Z" fill="url(#canopy)"/>
+    <!-- Subtle fabric pleats -->
+    <path d="M-64 -6 L124 -8" stroke="#0F3E2A" stroke-width="1.5" stroke-opacity="0.55"/>
+    <path d="M-64 7 L124 8" stroke="#0F3E2A" stroke-width="1.5" stroke-opacity="0.55"/>
+    <path d="M-56 -13 L116 -15" stroke="#FFFFFF" stroke-width="2" stroke-opacity="0.14"/>
+    <!-- Wrap strap & brass snap -->
+    <rect x="6" y="-22" width="16" height="44" rx="3" fill="#144F36"/>
+    <circle cx="14" cy="0" r="4" fill="#CFA15A" stroke="#9B7538" stroke-width="1"/>
+    <!-- Tip ferrule -->
+    <path d="M130 -6 L146 -3 Q150 0 146 3 L130 6 Z" fill="#8C959E"/>
+  </g>
+</svg>

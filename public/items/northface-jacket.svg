@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300" role="img" aria-label="Charcoal puffer jacket">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#F3F1EC"/>
+      <stop offset="100%" stop-color="#E9E5DC"/>
+    </linearGradient>
+    <linearGradient id="charcoal" x1="0" y1="0" x2="1" y2="0.4">
+      <stop offset="0%" stop-color="#353B42"/>
+      <stop offset="50%" stop-color="#272C31"/>
+      <stop offset="100%" stop-color="#1C2024"/>
+    </linearGradient>
+    <radialGradient id="shadow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#161A1D" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#161A1D" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="400" height="300" fill="url(#bg)"/>
+  <ellipse cx="200" cy="254" rx="112" ry="13" fill="url(#shadow)"/>
+  <!-- Sleeves -->
+  <path d="M132 76 L92 104 L74 202 L108 208 L128 134 Z" fill="#23282D"/>
+  <path d="M268 76 L308 104 L326 202 L292 208 L272 134 Z" fill="#1D2125"/>
+  <!-- Sleeve baffle seams -->
+  <g stroke="#14171A" stroke-width="2" stroke-opacity="0.65">
+    <path d="M88 128 L124 134"/>
+    <path d="M82 158 L118 164"/>
+    <path d="M77 186 L112 192"/>
+    <path d="M312 128 L276 134"/>
+    <path d="M318 158 L282 164"/>
+    <path d="M323 186 L288 192"/>
+  </g>
+  <!-- Cuffs -->
+  <rect x="74" y="198" width="35" height="9" rx="3" fill="#171A1D"/>
+  <rect x="291" y="198" width="35" height="9" rx="3" fill="#171A1D"/>
+  <!-- Jacket torso -->
+  <path d="M132 70 Q158 58 200 58 Q242 58 268 70 L272 238 Q272 246 262 246 L138 246 Q128 246 128 238 Z" fill="url(#charcoal)"/>
+  <!-- Puffer horizontal baffles -->
+  <g stroke="#131619" stroke-width="2.2" stroke-opacity="0.6">
+    <line x1="130" y1="104" x2="270" y2="104"/>
+    <line x1="130" y1="138" x2="270" y2="138"/>
+    <line x1="129" y1="172" x2="271" y2="172"/>
+    <line x1="129" y1="206" x2="271" y2="206"/>
+  </g>
+  <!-- Soft baffle highlights -->
+  <g stroke="#FFFFFF" stroke-width="2" stroke-opacity="0.06" stroke-linecap="round">
+    <line x1="138" y1="86" x2="192" y2="86"/>
+    <line x1="138" y1="118" x2="192" y2="118"/>
+    <line x1="138" y1="152" x2="192" y2="152"/>
+    <line x1="138" y1="186" x2="192" y2="186"/>
+    <line x1="138" y1="220" x2="192" y2="220"/>
+  </g>
+  <!-- Stand collar -->
+  <path d="M168 48 L232 48 L238 72 Q200 84 162 72 Z" fill="#1F2429"/>
+  <path d="M174 52 Q200 62 226 52 L228 66 Q200 76 172 66 Z" fill="#15181C"/>
+  <!-- Center zipper -->
+  <line x1="200" y1="68" x2="200" y2="246" stroke="#101214" stroke-width="4"/>
+  <line x1="200" y1="68" x2="200" y2="246" stroke="#6E7781" stroke-width="1.2" stroke-dasharray="2 2"/>
+  <rect x="197" y="76" width="6" height="10" rx="1.5" fill="#9AA3AD"/>
+  <!-- Chest zip pocket & embroidered mark -->
+  <rect x="220" y="90" width="24" height="5" rx="2" fill="#F1EFEA" fill-opacity="0.65"/>
+  <line x1="142" y1="194" x2="154" y2="226" stroke="#101214" stroke-width="3" stroke-linecap="round"/>
+  <line x1="258" y1="194" x2="246" y2="226" stroke="#101214" stroke-width="3" stroke-linecap="round"/>
+</svg>
