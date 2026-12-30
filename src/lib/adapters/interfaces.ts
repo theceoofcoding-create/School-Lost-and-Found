@@ -92,6 +92,7 @@ export type UpdateSchoolInput = Partial<
     | 'officeLocation'
     | 'officeHours'
     | 'autoArchiveDays'
+    | 'defaultPickupMode'
     | 'contactEmail'
   >
 >;

@@ -33,6 +33,7 @@ export interface School {
   officeLocation: string;
   officeHours: string;
   autoArchiveDays: number;
+  defaultPickupMode?: ItemMode;
   contactEmail: string;
   isPilot?: boolean;
   createdAt: string;

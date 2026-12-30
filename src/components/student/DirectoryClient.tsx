@@ -9,6 +9,7 @@ import {
   LayoutGrid,
   MapPin,
   Rows3,
+  School as SchoolIcon,
   Search,
   Sparkles,
   X,
@@ -44,7 +45,6 @@ const QUICK_SEARCH_CHIPS = [
   'black glasses',
   'house keys',
 ];
-type ModeFilter = 'all' | 'claimable' | 'info_only' | 'high_value';
 type SortOrder = 'newest' | 'oldest';
 const densityListeners = new Set<() => void>();
 
@@ -212,7 +212,7 @@ function SchoolPickerModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#161A1D]/45 p-4 backdrop-blur-[1px]"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-black/65 p-0 backdrop-blur-[2px] sm:items-center sm:p-4"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -221,8 +221,12 @@ function SchoolPickerModal({
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className="card-elevated relative max-h-[85vh] w-full max-w-lg overflow-y-auto rounded-xl p-6"
+        className="fade-content relative max-h-[85vh] w-full max-w-lg overflow-y-auto rounded-t-2xl border border-[var(--border-strong)] bg-[var(--bg-elevated)] p-6 pt-3 shadow-2xl sm:rounded-2xl sm:pt-6"
       >
+        <div
+          aria-hidden="true"
+          className="mx-auto mb-3 h-1 w-10 rounded-full bg-[var(--border-strong)] sm:hidden"
+        />
         <div className="flex items-start justify-between gap-4">
           <h2
             id={titleId}
@@ -330,9 +334,10 @@ function DirectoryContent() {
   const [quickLookItem, setQuickLookItem] = useState<PublicLostItem | null>(
     null
   );
-  const [modeFilter, setModeFilter] = useState<ModeFilter>('all');
   const [sortOrder, setSortOrder] = useState<SortOrder>('newest');
   const [savedOnly, setSavedOnly] = useState(false);
+  const [toast, setToast] = useState<string | null>(null);
+  const toastTimerRef = useRef<number | null>(null);
   const savedIds = useSavedItemIds();
   const chipTypingTimerRef = useRef<number | null>(null);
   const [requestModalOverride, setRequestModalOverride] = useState<
@@ -346,8 +351,17 @@ function DirectoryContent() {
       if (chipTypingTimerRef.current) {
         window.clearInterval(chipTypingTimerRef.current);
       }
+      if (toastTimerRef.current) {
+        window.clearTimeout(toastTimerRef.current);
+      }
     };
   }, []);
+
+  const showToast = (message: string) => {
+    setToast(message);
+    if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
+    toastTimerRef.current = window.setTimeout(() => setToast(null), 1900);
+  };
 
   const requestModalOpen =
     requestModalOverride ?? searchParams.get('request-school') === '1';
@@ -500,7 +514,6 @@ function DirectoryContent() {
     }
     setSelectedSchoolId(school.id);
     setCategory('all');
-    setModeFilter('all');
     setSavedOnly(false);
     setSearchInput('');
     setDebouncedQuery('');
@@ -549,7 +562,6 @@ function DirectoryContent() {
       chipTypingTimerRef.current = null;
     }
     setCategory('all');
-    setModeFilter('all');
     setSavedOnly(false);
     setSearchInput('');
     setDebouncedQuery('');
@@ -565,30 +577,19 @@ function DirectoryContent() {
   );
 
   const displayedItems = useMemo(() => {
-    let list = items;
-    if (savedOnly) {
-      list = list.filter((item) => savedIds.includes(item.id));
-    }
-    if (modeFilter === 'high_value') {
-      list = list.filter((item) => item.highValue);
-    } else if (modeFilter === 'claimable') {
-      list = list.filter((item) => item.mode === 'claimable' && !item.highValue);
-    } else if (modeFilter === 'info_only') {
-      list = list.filter((item) => item.mode === 'info_only' && !item.highValue);
-    }
+    const list = savedOnly
+      ? items.filter((item) => savedIds.includes(item.id))
+      : items;
     if (sortOrder === 'oldest') {
       return [...list].sort(
         (a, b) => new Date(a.foundDate).getTime() - new Date(b.foundDate).getTime()
       );
     }
     return list;
-  }, [items, savedOnly, savedIds, modeFilter, sortOrder]);
+  }, [items, savedOnly, savedIds, sortOrder]);
 
   const hasActiveFilters =
-    category !== 'all' ||
-    debouncedQuery.length > 0 ||
-    modeFilter !== 'all' ||
-    savedOnly;
+    category !== 'all' || debouncedQuery.length > 0 || savedOnly;
   const gridColsClass =
     density === 'compact'
       ? 'grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4'
@@ -893,7 +894,7 @@ function DirectoryContent() {
               </h3>
               <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-[var(--ink-secondary)]">
                 {savedOnly
-                  ? 'Tap the bookmark icon on any item to save it here while you check with the office.'
+                  ? 'Tap the bookmark icon on any item to keep it here. Saved in this browser only — no account needed.'
                   : hasActiveFilters
                     ? 'Try a shorter description or clear your filters.'
                     : `Nothing has been posted for ${selectedSchool.name} yet. Check back soon or ask at ${selectedSchool.officeLocation}.`}
@@ -919,18 +920,6 @@ function DirectoryContent() {
                 </p>
 
                 <div className="flex flex-wrap items-center gap-2">
-                  <select
-                    aria-label="Filter by pickup mode"
-                    value={modeFilter}
-                    onChange={(e) => setModeFilter(e.target.value as ModeFilter)}
-                    className="h-9 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-2.5 py-0 text-xs font-semibold leading-none text-[var(--ink-primary)] cursor-pointer"
-                  >
-                    <option value="all">All pickup modes</option>
-                    <option value="claimable">Claim Online</option>
-                    <option value="info_only">Office Pickup</option>
-                    <option value="high_value">High-Value</option>
-                  </select>
-
                   <button
                     type="button"
                     onClick={() =>
@@ -985,12 +974,22 @@ function DirectoryContent() {
               <div className={`grid ${gridColsClass} transition-all duration-200`}>
                 {displayedItems.map((item, idx) => (
                   <FadeContent
-                    key={`${activeItemsKey}-${modeFilter}-${sortOrder}-${item.id}`}
+                    key={`${activeItemsKey}-${sortOrder}-${item.id}`}
                     delayMs={Math.min(idx * 35, 260)}
                     durationMs={320}
                     className="h-full"
                   >
-                    <ItemCard item={item} onQuickLook={setQuickLookItem} />
+                    <ItemCard
+                      item={item}
+                      onQuickLook={setQuickLookItem}
+                      onSavedChange={(savedNow) =>
+                        showToast(
+                          savedNow
+                            ? 'Saved on this device · no account needed'
+                            : 'Removed from saved'
+                        )
+                      }
+                    />
                   </FadeContent>
                 ))}
               </div>
@@ -1018,6 +1017,143 @@ function DirectoryContent() {
         open={requestModalOpen}
         onClose={() => setRequestModalOverride(false)}
       />
+
+      {/* Micro-toast confirmation for local bookmark saves */}
+      {toast && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="micro-toast pointer-events-none fixed bottom-20 left-1/2 z-50 -translate-x-1/2 whitespace-nowrap rounded-full border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-4 py-2 text-xs font-semibold text-[var(--ink-primary)] shadow-xl md:bottom-6"
+        >
+          {toast}
+        </div>
+      )}
+
+      {/* Thumb-zone Mobile Student Bottom Navigation Bar */}
+      {selectedSchool && (
+        <nav
+          aria-label="Mobile directory navigation"
+          className="no-print md:hidden fixed bottom-0 inset-x-0 z-30 border-t border-[var(--border-hairline)] bg-[var(--bg-surface)]/95 backdrop-blur-md pb-[env(safe-area-inset-bottom)]"
+        >
+          <div className="grid grid-cols-4 h-14 max-w-full">
+            <button
+              type="button"
+              onClick={() => {
+                setSavedOnly(false);
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+              aria-current={!savedOnly && !switcherOpen ? 'page' : undefined}
+              className={`relative flex flex-col items-center justify-center gap-0.5 h-14 min-w-0 transition-colors cursor-pointer focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--accent-text)] ${
+                !savedOnly && !switcherOpen
+                  ? 'text-[var(--accent-text)]'
+                  : 'text-[var(--ink-secondary)]'
+              }`}
+            >
+              {!savedOnly && !switcherOpen && (
+                <span
+                  className="absolute top-0 h-0.5 w-8 rounded-full bg-[var(--accent-text)]"
+                  aria-hidden="true"
+                />
+              )}
+              <LayoutGrid
+                className="h-5 w-5"
+                strokeWidth={!savedOnly && !switcherOpen ? 2.3 : 1.75}
+                aria-hidden="true"
+              />
+              <span
+                className={`text-[12px] leading-none truncate ${
+                  !savedOnly && !switcherOpen ? 'font-semibold' : 'font-normal'
+                }`}
+              >
+                Browse
+              </span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                setSavedOnly(false);
+                searchInputRef.current?.scrollIntoView({
+                  behavior: 'smooth',
+                  block: 'center',
+                });
+                window.setTimeout(() => searchInputRef.current?.focus(), 220);
+              }}
+              className="relative flex flex-col items-center justify-center gap-0.5 h-14 min-w-0 text-[var(--ink-secondary)] transition-colors hover:text-[var(--ink-primary)] cursor-pointer focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--accent-text)]"
+            >
+              <Search className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
+              <span className="text-[12px] font-normal leading-none truncate">
+                Search
+              </span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                setSavedOnly((prev) => !prev);
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+              aria-pressed={savedOnly}
+              className={`relative flex flex-col items-center justify-center gap-0.5 h-14 min-w-0 transition-colors cursor-pointer focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--accent-text)] ${
+                savedOnly
+                  ? 'text-[var(--accent-text)]'
+                  : 'text-[var(--ink-secondary)]'
+              }`}
+            >
+              {savedOnly && (
+                <span
+                  className="absolute top-0 h-0.5 w-8 rounded-full bg-[var(--accent-text)]"
+                  aria-hidden="true"
+                />
+              )}
+              <span className="relative flex items-center justify-center">
+                <Bookmark
+                  className="h-5 w-5"
+                  strokeWidth={savedOnly ? 2.3 : 1.75}
+                  fill={savedOnly ? 'currentColor' : 'none'}
+                  aria-hidden="true"
+                />
+                {savedInSchoolCount > 0 && (
+                  <span className="tabular-nums absolute -top-1.5 -right-2.5 flex min-w-[16px] h-4 items-center justify-center rounded-full bg-[var(--accent)] px-1 text-[10px] font-semibold text-white leading-none">
+                    {savedInSchoolCount}
+                  </span>
+                )}
+              </span>
+              <span
+                className={`text-[12px] leading-none truncate ${
+                  savedOnly ? 'font-semibold' : 'font-normal'
+                }`}
+              >
+                Saved
+              </span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setSwitcherOpen(true)}
+              aria-expanded={switcherOpen}
+              className={`relative flex flex-col items-center justify-center gap-0.5 h-14 min-w-0 transition-colors cursor-pointer focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--accent-text)] ${
+                switcherOpen
+                  ? 'text-[var(--accent-text)]'
+                  : 'text-[var(--ink-secondary)]'
+              }`}
+            >
+              <SchoolIcon
+                className="h-5 w-5"
+                strokeWidth={switcherOpen ? 2.3 : 1.75}
+                aria-hidden="true"
+              />
+              <span
+                className={`text-[12px] leading-none truncate ${
+                  switcherOpen ? 'font-semibold' : 'font-normal'
+                }`}
+              >
+                Schools
+              </span>
+            </button>
+          </div>
+        </nav>
+      )}
     </main>
   );
 }

@@ -89,7 +89,8 @@ export default function AdminPostItemPage() {
   );
   const [customFoundDate, setCustomFoundDate] = useState<string | null>(null);
   const foundDate = customFoundDate ?? defaultTodayDate;
-  const [mode, setMode] = useState<ItemMode>('claimable');
+  const [customMode, setCustomMode] = useState<ItemMode | null>(null);
+  const mode: ItemMode = customMode ?? school?.defaultPickupMode ?? 'claimable';
   const [highValue, setHighValue] = useState(false);
 
   const [streamingAi, setStreamingAi] = useState(false);
@@ -280,7 +281,7 @@ export default function AdminPostItemPage() {
     setAiNotice(null);
     setAiGenerated(false);
     setHighValue(false);
-    setMode('claimable');
+    setCustomMode(null);
     setCategory('water_bottles');
     setFoundLocation('Main Office');
     setCustomFoundDate(null);
@@ -763,7 +764,8 @@ export default function AdminPostItemPage() {
             <div className="grid grid-cols-2 gap-1 rounded-lg bg-[var(--bg-muted)] p-1 max-w-sm">
               <button
                 type="button"
-                onClick={() => setMode('info_only')}
+                aria-pressed={mode === 'info_only'}
+                onClick={() => setCustomMode('info_only')}
                 className={`min-h-[42px] rounded-md text-sm transition-colors cursor-pointer ${
                   mode === 'info_only'
                     ? 'bg-[var(--bg-surface)] text-[var(--ink-primary)] font-semibold shadow-sm'
@@ -774,7 +776,8 @@ export default function AdminPostItemPage() {
               </button>
               <button
                 type="button"
-                onClick={() => setMode('claimable')}
+                aria-pressed={mode === 'claimable'}
+                onClick={() => setCustomMode('claimable')}
                 className={`min-h-[42px] rounded-md text-sm transition-colors cursor-pointer ${
                   mode === 'claimable'
                     ? 'bg-[var(--bg-surface)] text-[var(--ink-primary)] font-semibold shadow-sm'

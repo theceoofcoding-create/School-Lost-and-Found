@@ -24,8 +24,8 @@
   --skeleton-base: #1D2128;
   --skeleton-shine: #272D37;
   --spot-color: rgba(76, 201, 146, 0.11);
-  --card-shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 8px 24px -12px rgba(0, 0, 0, 0.55);
-  --card-shadow-hover: 0 2px 8px rgba(0, 0, 0, 0.45), 0 16px 32px -14px rgba(0, 0, 0, 0.72);
+  --card-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.055), 0 1px 2px rgba(0, 0, 0, 0.35), 0 8px 24px -12px rgba(0, 0, 0, 0.55);
+  --card-shadow-hover: inset 0 1px 0 rgba(255, 255, 255, 0.09), 0 2px 8px rgba(0, 0, 0, 0.45), 0 16px 32px -14px rgba(0, 0, 0, 0.72);
 }
 
 [data-theme="light"] {
@@ -241,6 +241,21 @@ body {
   animation: bookmark-pop 280ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+@keyframes toast-in {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 10px) scale(0.97);
+  }
+  100% {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+  }
+}
+
+.micro-toast {
+  animation: toast-in 220ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
 /* Instant crisp theme swaps without mismatched mid-transition grays */
 html.theme-switching,
 html.theme-switching *,
@@ -343,7 +358,8 @@ html.theme-switching *::after {
   }
 
   .count-bump,
-  .bookmark-pop {
+  .bookmark-pop,
+  .micro-toast {
     animation: none !important;
   }
 

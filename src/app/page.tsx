@@ -9,7 +9,9 @@ export default function HomePage() {
       <div className="flex-1">
         <DirectoryClient />
       </div>
-      <SiteFooter />
+      <div className="pb-16 md:pb-0">
+        <SiteFooter />
+      </div>
     </div>
   );
 }

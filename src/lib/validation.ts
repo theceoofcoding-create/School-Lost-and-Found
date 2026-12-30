@@ -82,6 +82,7 @@ export const updateSchoolSchema = z.object({
   officeLocation: z.string().trim().min(2).max(160).optional(),
   officeHours: z.string().trim().min(2).max(160).optional(),
   autoArchiveDays: z.number().int().min(7).max(365).optional(),
+  defaultPickupMode: itemModeSchema.optional(),
   contactEmail: z.email('Please enter a valid email address').optional(),
 });
 

@@ -2,20 +2,9 @@
 
 import { useState, type FormEvent } from 'react';
 import { CheckCircle2, Download } from 'lucide-react';
-import type { School } from '@/types/domain';
+import type { ItemMode, School } from '@/types/domain';
 import { useAdmin } from '@/components/admin/AdminContext';
 import { QrPosterCard } from '@/components/admin/QrPosterCard';
-
-function formatDatabaseLabel(provider: string): string {
-  if (provider === 'supabase') return 'Supabase Postgres (connected)';
-  return 'Local JSON (ready for Supabase)';
-}
-
-function formatAiLabel(provider: string): string {
-  if (provider === 'gemini') return 'Google Gemini Vision (connected)';
-  if (provider === 'openai') return 'OpenAI Vision (connected)';
-  return 'Simulated (ready for TIOA API key)';
-}
 
 function OfficeSettingsForm({
   school,
@@ -27,6 +16,9 @@ function OfficeSettingsForm({
   const [officeLocation, setOfficeLocation] = useState(school.officeLocation);
   const [officeHours, setOfficeHours] = useState(school.officeHours);
   const [autoArchiveDays, setAutoArchiveDays] = useState(String(school.autoArchiveDays));
+  const [defaultPickupMode, setDefaultPickupMode] = useState<ItemMode>(
+    school.defaultPickupMode ?? 'claimable'
+  );
   const [contactEmail, setContactEmail] = useState(school.contactEmail);
 
   const [submitted, setSubmitted] = useState(false);
@@ -66,6 +58,7 @@ function OfficeSettingsForm({
           officeLocation: officeLocation.trim(),
           officeHours: officeHours.trim(),
           autoArchiveDays: Math.round(parsedDays),
+          defaultPickupMode,
           contactEmail: contactEmail.trim(),
         }),
       });
@@ -106,7 +99,7 @@ function OfficeSettingsForm({
       {saved && (
         <div
           role="status"
-          className="flex items-center gap-2 rounded-lg border border-[var(--accent)]/25 bg-[var(--accent-soft)] px-4 py-3 text-sm text-[var(--accent)]"
+          className="flex items-center gap-2 rounded-lg border border-[var(--accent-text)]/25 bg-[var(--accent-soft)] px-4 py-3 text-sm text-[var(--accent-text)]"
         >
           <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
           <span>Office settings saved.</span>
@@ -216,6 +209,47 @@ function OfficeSettingsForm({
           </div>
         </div>
 
+        <div>
+          <span className="block text-sm font-semibold text-[var(--ink-primary)]">
+            Default pickup mode
+          </span>
+          <p className="text-[13px] text-[var(--ink-secondary)] mt-0.5 mb-2">
+            Pre-selected when staff post a new item. Students follow your office&apos;s mode automatically.
+          </p>
+          <div className="grid grid-cols-2 gap-1 rounded-lg bg-[var(--bg-muted)] p-1 max-w-sm">
+            <button
+              type="button"
+              aria-pressed={defaultPickupMode === 'claimable'}
+              onClick={() => {
+                setDefaultPickupMode('claimable');
+                setSaved(false);
+              }}
+              className={`min-h-[42px] rounded-md text-sm transition-colors cursor-pointer ${
+                defaultPickupMode === 'claimable'
+                  ? 'bg-[var(--bg-surface)] text-[var(--ink-primary)] font-semibold shadow-sm'
+                  : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
+              }`}
+            >
+              Allow Claim
+            </button>
+            <button
+              type="button"
+              aria-pressed={defaultPickupMode === 'info_only'}
+              onClick={() => {
+                setDefaultPickupMode('info_only');
+                setSaved(false);
+              }}
+              className={`min-h-[42px] rounded-md text-sm transition-colors cursor-pointer ${
+                defaultPickupMode === 'info_only'
+                  ? 'bg-[var(--bg-surface)] text-[var(--ink-primary)] font-semibold shadow-sm'
+                  : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
+              }`}
+            >
+              Info Only
+            </button>
+          </div>
+        </div>
+
         <div className="pt-2">
           <button
             type="submit"
@@ -231,7 +265,7 @@ function OfficeSettingsForm({
 }
 
 export default function AdminSettingsPage() {
-  const { school, providers, setSchool } = useAdmin();
+  const { school, setSchool } = useAdmin();
 
   return (
     <div className="mx-auto max-w-4xl space-y-8">
@@ -240,7 +274,7 @@ export default function AdminSettingsPage() {
           Settings
         </h1>
         <p className="mt-1 text-sm text-[var(--ink-secondary)]">
-          Office hours, retention policy, exports, and your printable hallway QR poster.
+          Office hours, pickup mode, retention policy, exports, and your printable hallway QR poster.
         </p>
       </header>
 
@@ -250,57 +284,35 @@ export default function AdminSettingsPage() {
         <div className="no-print h-80 w-full rounded-xl skeleton-shimmer" aria-hidden="true" />
       )}
 
-      {/* Connected Services + Export */}
-      <div className="no-print grid grid-cols-1 md:grid-cols-2 gap-5 w-full">
-        <section className="card-elevated rounded-xl p-5 sm:p-6 space-y-4">
+      {/* Export school data */}
+      <section className="no-print card-elevated rounded-xl p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 w-full">
+        <div>
           <h2 className="text-lg font-semibold text-[var(--ink-primary)]">
-            Connected services
+            Export school data
           </h2>
-          <dl className="space-y-3 text-sm">
-            <div className="flex flex-col gap-0.5 pb-3 border-b hairline-border">
-              <dt className="text-[13px] text-[var(--ink-secondary)]">Database</dt>
-              <dd className="font-semibold text-[var(--ink-primary)]">
-                {formatDatabaseLabel(providers.database)}
-              </dd>
-            </div>
-            <div className="flex flex-col gap-0.5">
-              <dt className="text-[13px] text-[var(--ink-secondary)]">AI Vision</dt>
-              <dd className="font-semibold text-[var(--ink-primary)]">
-                {formatAiLabel(providers.ai)}
-              </dd>
-            </div>
-          </dl>
-        </section>
-
-        <section className="card-elevated rounded-xl p-5 sm:p-6 flex flex-col justify-between gap-4">
-          <div>
-            <h2 className="text-lg font-semibold text-[var(--ink-primary)]">
-              Export school data
-            </h2>
-            <p className="mt-1 text-sm text-[var(--ink-secondary)]">
-              Download your school&apos;s items and claims records anytime.
-            </p>
-          </div>
-          <div className="flex flex-wrap gap-2.5">
-            <a
-              href="/api/admin/export?format=json"
-              download
-              className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border hairline-border bg-[var(--bg-surface)] px-4 text-sm font-semibold text-[var(--ink-primary)] hover:bg-[var(--bg-muted)] transition-colors"
-            >
-              <Download className="h-4 w-4 text-[var(--ink-secondary)]" aria-hidden="true" />
-              <span>Download JSON</span>
-            </a>
-            <a
-              href="/api/admin/export?format=csv"
-              download
-              className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border hairline-border bg-[var(--bg-surface)] px-4 text-sm font-semibold text-[var(--ink-primary)] hover:bg-[var(--bg-muted)] transition-colors"
-            >
-              <Download className="h-4 w-4 text-[var(--ink-secondary)]" aria-hidden="true" />
-              <span>Download CSV</span>
-            </a>
-          </div>
-        </section>
-      </div>
+          <p className="mt-1 text-sm text-[var(--ink-secondary)]">
+            Download your school&apos;s items and claims records anytime.
+          </p>
+        </div>
+        <div className="flex flex-wrap gap-2.5 shrink-0">
+          <a
+            href="/api/admin/export?format=json"
+            download
+            className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border hairline-border bg-[var(--bg-surface)] px-4 text-sm font-semibold text-[var(--ink-primary)] hover:bg-[var(--bg-muted)] transition-colors"
+          >
+            <Download className="h-4 w-4 text-[var(--ink-secondary)]" aria-hidden="true" />
+            <span>Download JSON</span>
+          </a>
+          <a
+            href="/api/admin/export?format=csv"
+            download
+            className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border hairline-border bg-[var(--bg-surface)] px-4 text-sm font-semibold text-[var(--ink-primary)] hover:bg-[var(--bg-muted)] transition-colors"
+          >
+            <Download className="h-4 w-4 text-[var(--ink-secondary)]" aria-hidden="true" />
+            <span>Download CSV</span>
+          </a>
+        </div>
+      </section>
 
       {/* Printable hallway QR poster */}
       {school && (

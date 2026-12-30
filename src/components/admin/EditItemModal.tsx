@@ -105,6 +105,10 @@ function EditItemForm({
       }}
     >
       <div className="card-elevated w-full max-w-xl max-h-[90vh] overflow-y-auto rounded-t-2xl sm:rounded-xl">
+        <div
+          aria-hidden="true"
+          className="mx-auto mt-2.5 h-1 w-10 rounded-full bg-[var(--border-strong)] sm:hidden"
+        />
         <div className="sticky top-0 z-10 flex items-center justify-between border-b hairline-border bg-[var(--bg-surface)] px-5 py-4">
           <h2 id="edit-item-title" className="text-lg font-semibold text-[var(--ink-primary)]">
             Edit item

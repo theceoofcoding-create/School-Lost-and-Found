@@ -11,6 +11,7 @@ import { toggleSavedItem, useSavedItemIds } from './savedStore';
 interface ItemCardProps {
   item: PublicLostItem;
   onQuickLook?: (item: PublicLostItem) => void;
+  onSavedChange?: (saved: boolean, itemTitle: string) => void;
 }
 
 export function ItemModeBadge({
@@ -45,7 +46,7 @@ const subscribeNoop = () => () => {};
 const getClientHydrated = () => true;
 const getServerHydrated = () => false;
 
-export function ItemCard({ item, onQuickLook }: ItemCardProps) {
+export function ItemCard({ item, onQuickLook, onSavedChange }: ItemCardProps) {
   const isBlurred = item.photoBlurred || item.highValue;
   const isClient = useSyncExternalStore(
     subscribeNoop,
@@ -63,7 +64,8 @@ export function ItemCard({ item, onQuickLook }: ItemCardProps) {
   const handleSaveClick = (e: React.MouseEvent<HTMLButtonElement>) => {
     e.preventDefault();
     e.stopPropagation();
-    toggleSavedItem(item.id);
+    const savedNow = toggleSavedItem(item.id);
+    onSavedChange?.(savedNow, item.title);
     setPopping(false);
     window.requestAnimationFrame(() => setPopping(true));
   };

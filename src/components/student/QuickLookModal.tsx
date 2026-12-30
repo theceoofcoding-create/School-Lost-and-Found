@@ -59,6 +59,10 @@ export function QuickLookModal({ item, school, onClose }: QuickLookModalProps) {
         aria-labelledby={titleId}
         className="fade-content relative max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-t-2xl border border-[var(--border-strong)] bg-[var(--bg-elevated)] shadow-2xl sm:rounded-2xl"
       >
+        <div
+          aria-hidden="true"
+          className="mx-auto mt-2.5 mb-1 h-1 w-10 rounded-full bg-[var(--border-strong)] sm:hidden"
+        />
         <button
           type="button"
           onClick={onClose}
